@@ -43,7 +43,12 @@ impl Popup {
 }
 
 /// Up, down or tab through `n` fields, skipping those `skip` refuses.
-fn nav(field: &mut usize, n: usize, code: KeyCode, skip: impl Fn(usize) -> bool) -> bool {
+pub(super) fn nav(
+    field: &mut usize,
+    n: usize,
+    code: KeyCode,
+    skip: impl Fn(usize) -> bool,
+) -> bool {
     let by: isize = match code {
         KeyCode::Down | KeyCode::Tab => 1,
         KeyCode::Up | KeyCode::BackTab => -1,
@@ -61,7 +66,7 @@ fn nav(field: &mut usize, n: usize, code: KeyCode, skip: impl Fn(usize) -> bool)
 }
 
 /// Moves a list selection.
-fn list_nav(selected: &mut usize, len: usize, code: KeyCode) -> bool {
+pub(super) fn list_nav(selected: &mut usize, len: usize, code: KeyCode) -> bool {
     match code {
         KeyCode::Down | KeyCode::Char('j') => {
             *selected = selected.saturating_add(1).min(len.saturating_sub(1));
@@ -75,7 +80,7 @@ fn list_nav(selected: &mut usize, len: usize, code: KeyCode) -> bool {
     }
 }
 
-fn closes(code: KeyCode) -> bool {
+pub(super) fn closes(code: KeyCode) -> bool {
     matches!(code, KeyCode::Esc | KeyCode::Char('q'))
 }
 
@@ -346,6 +351,7 @@ impl App {
             Action::Bridges => Some(Popup::Remotes { selected: 0 }),
             Action::Connect => Some(Popup::Connect(Box::default())),
             Action::Pool => Some(Popup::Pool { selected: 0 }),
+            Action::Groups => Some(Popup::Groups { selected: 0 }),
             Action::ShareLogin => {
                 let mut form =
                     ShareLoginForm::new(crate::share::shareable_logins(&self.state.store));
@@ -441,6 +447,11 @@ impl App {
             Popup::Connect(form) => self.connect_key(form, code),
             Popup::ShareLogin(form) => self.share_login_key(form, code),
             Popup::Pool { selected } => self.pool_key(selected, code),
+            Popup::Groups { selected } => self.groups_key(selected, code),
+            Popup::GroupForm(form) => self.group_form_key(form, code),
+            Popup::ConfirmRemoveGroup { name, selected } => {
+                self.confirm_remove_group_key(name, selected, code)
+            }
             Popup::PoolOpen(form) => self.pool_open_key(form, code),
             Popup::PoolJoin(form) => self.pool_join_key(form, code),
             Popup::ConfirmKickMember { id, name, selected } => match code {

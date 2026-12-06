@@ -173,6 +173,84 @@ pub const TABLE: &[(&str, Entry)] = &[
             key: "w",
         },
     ),
+    ("group list", Entry::Row(Action::Groups)),
+    (
+        "group add",
+        Entry::InPopup {
+            row: Action::Groups,
+            key: "a",
+        },
+    ),
+    (
+        "group update",
+        Entry::InPopup {
+            row: Action::Groups,
+            key: "e",
+        },
+    ),
+    (
+        "group remove",
+        Entry::InPopup {
+            row: Action::Groups,
+            key: "x",
+        },
+    ),
+    (
+        "group switch",
+        Entry::InPopup {
+            row: Action::Groups,
+            key: "enter",
+        },
+    ),
+    (
+        "group next",
+        Entry::InPopup {
+            row: Action::Groups,
+            key: "n",
+        },
+    ),
+    (
+        "group check",
+        Entry::InPopup {
+            row: Action::Groups,
+            key: "c",
+        },
+    ),
+    (
+        "group watch",
+        Entry::InPopup {
+            row: Action::Groups,
+            key: "m (the running server watches automatic groups)",
+        },
+    ),
+    (
+        "group lock",
+        Entry::InPopup {
+            row: Action::Groups,
+            key: "l",
+        },
+    ),
+    (
+        "group unlock",
+        Entry::InPopup {
+            row: Action::Groups,
+            key: "l",
+        },
+    ),
+    (
+        "group mcp",
+        Entry::InPopup {
+            row: Action::Groups,
+            key: "p (copies the command that starts it)",
+        },
+    ),
+    (
+        "group show",
+        Entry::InPopup {
+            row: Action::Groups,
+            key: "the rows under the list",
+        },
+    ),
     (
         "account reset",
         Entry::InPopup {

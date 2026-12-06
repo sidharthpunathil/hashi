@@ -76,7 +76,7 @@ hashi request '<ask-access link>' --name Sam      # on a friend's machine: ask s
 hashi audit                                # who changed what
 hashi ask "What does this repo do?" -a claude   # one prompt, no server
 hashi report                               # redacted diagnostics for a bug report
-hashi update                               # install the latest release (--check, --version v0.4.8, --allow-downgrade, --yes)
+hashi update                               # install the latest release (--check, --version v0.4.9, --allow-downgrade, --yes)
 hashi uninstall                            # remove the binary and ~/.hashi (--dry-run, --keep-data, --yes)
 hashi llm                                  # a Markdown guide for an LLM agent (alias: hashi guide)
 hashi llm --output hashi-guide.md          # write it to a file readable only by you
@@ -94,9 +94,9 @@ hashi token list --json | jq -r '.tokens[] | select(.status == "paused") | .name
 
 `hashi install` prints the vendor's documented command for your platform (Homebrew on macOS, Cloudflare's package repository or Tailscale's install script on Linux) and runs it with your terminal attached, so `sudo` can prompt. Where the vendor documents no command for your system or its package manager is not on `PATH` (Windows, for both helpers), it prints the download page instead. Without a terminal it refuses unless you pass `--yes`. The commands and their sources are listed in [remote access](remote-access.md#installing-the-helpers).
 
-The update check sends one request to api.github.com a day, carrying only the Hashi version in its User-Agent (such as `hashi/0.4.8`), and caches the answer in `~/.hashi/update-check.json`. `hashi update` downloads the archive for your platform from the GitHub release, verifies its SHA-256 checksum, checks that the new binary reports the expected version and swaps it in; restart Hashi afterwards. It refuses a binary installed by Cargo (update that with `cargo install --locked --git https://github.com/sidharthpunathil/hashi --force`) or one in a directory you cannot write to, and asks before replacing unless you pass `--yes`. Without a terminal to ask on, it refuses unless you pass `--yes`.
+The update check sends one request to api.github.com a day, carrying only the Hashi version in its User-Agent (such as `hashi/0.4.9`), and caches the answer in `~/.hashi/update-check.json`. `hashi update` downloads the archive for your platform from the GitHub release, verifies its SHA-256 checksum, checks that the new binary reports the expected version and swaps it in; restart Hashi afterwards. It refuses a binary installed by Cargo (update that with `cargo install --locked --git https://github.com/sidharthpunathil/hashi --force`) or one in a directory you cannot write to, and asks before replacing unless you pass `--yes`. Without a terminal to ask on, it refuses unless you pass `--yes`.
 
-- `--version v0.4.8` installs that release. One older than the running Hashi is refused unless you also pass `--allow-downgrade`, which prints a warning first: this build keeps the database at its own schema version, and an older release may refuse to start on it or misread it. Back up `~/.hashi` before a downgrade.
+- `--version v0.4.9` installs that release. One older than the running Hashi is refused unless you also pass `--allow-downgrade`, which prints a warning first: this build keeps the database at its own schema version, and an older release may refuse to start on it or misread it. Back up `~/.hashi` before a downgrade.
 - Downloads are HTTPS only, and only a regular file in the archive is installed (see [supply chain](security-model.md#supply-chain)).
 
 ### Invites and limits
@@ -255,6 +255,49 @@ hashi project update api --clear-account-strategy --clear-rotate-at   # back to 
 **Sessions.** A stateful conversation stays on its account until that account reaches the threshold or its limit; only then does the next message start a fresh conversation on the newly chosen account. A new conversation always starts on the strategy's choice. `GET /v1/tokens` lists, for each token, which account each of its conversations is on.
 
 **Dashboard.** Agent cards show the best account's headroom, and the log and a toast say when an account crosses the threshold, is limited or recovers. `hashi serve --headless` prints the same lines.
+
+### Switch groups
+
+A switch group is two or more login accounts of one agent (or `default`, your own login) that the plain command moves between when the one in use is nearly used up. It works for every agent `hashi switch` can switch; the automatic part needs live usage, so it applies to Claude Code and Codex.
+
+```bash
+hashi group add pair claude work personal              # switch at 90%, in order, on its own
+hashi group add pair claude work default --at 80 --strategy most-left
+hashi group add spare codex a b --manual               # switch only when asked
+hashi group list                                       # each group, its accounts and what is left (--json)
+hashi group show pair                                  # one group, and what it would do now (--json)
+hashi group update pair --members work,personal,spare --at 85
+hashi group update pair --manual                       # or --auto
+hashi group switch pair                                # start on the best account (or name one)
+hashi group next pair --limited                        # the account in use hit its limit: move on now
+hashi group check                                      # apply the threshold once to every automatic group
+hashi group check pair --refresh --dry-run             # one group, after reading usage, without switching
+hashi group watch --every 300                          # keep applying it, for when the server is off
+hashi group remove pair
+```
+
+**The rule.** A group acts only while the plain command is on one of its accounts; `hashi group switch <group>` puts it there. The account in use is left once it has used `--at` percent (50 to 99, default 90) of any window, is limited, or is disabled. The next account is chosen by `--strategy` (`in-order`, `most-left` or `soonest-reset`, as in [usage and strategies](#usage-and-strategies)) among the accounts that are enabled, not limited, not held and under the threshold; an account whose usage is unknown counts as under it. When none qualifies, the group stays where it is and says when the soonest account frees up.
+
+**Holds.** An account the group leaves at the threshold, or that `next --limited` leaves, is held until the window that was over resets (an hour when the reset time is unknown), so the group does not move back to it early. Naming an account, as in `hashi group switch pair work`, ignores its hold. After switching on its own, a group waits a minute before it switches again.
+
+**`default` in a group.** While another account is switched in, the usage Hashi reads for `default` is that account's, because `default` means whatever the plain command signs in as. The group ignores those figures and treats `default` as unknown until it is back on it.
+
+**Where it runs.** The server applies the rule to every automatic group every 30 seconds and logs each switch to the dashboard log and the audit log (actor `auto:group:<name>`). At most one group per agent is automatic. `hashi group check` without a name does the same once; with a name it applies the rule to that group whether it is automatic or not. `hashi group watch` reads usage first (read only, as `account usage --refresh` does) and repeats until Ctrl-C. Removing an account takes it out of its groups.
+
+**For AI agents.** `group switch`, `group next` and `group check` print JSON with `--json`, and only ever switch between the group's accounts. `hashi group mcp <group>` runs a stdio MCP server for one group with four tools: `group_status`, `switch_account` (a member), `switch_next` (with `limited`) and `check_usage`. Nothing in it takes another group or account. Add it to your agent, for example `claude mcp add hashi-switch -- hashi group mcp pair`; its switches are audited as `agent:group:<name>`.
+
+**Locking.** `hashi group lock <group>` (or `--lock` on `add`) keeps callers without a terminal, which is how agents and scripts run commands, inside the agent's locked groups:
+
+- `hashi switch` and `hashi account switch` to an account outside them are refused, and from a terminal you are asked first;
+- `hashi account reset` is refused while `default` is outside them;
+- adding, changing, removing or unlocking that agent's groups needs a terminal;
+- the dashboard still switches to any account and can unlock, because someone is at the keyboard.
+
+`hashi group unlock <group>` needs a terminal. If `groups.json` cannot be read, every agent counts as locked until it is fixed. See the [security model](security-model.md#switch-groups) for what the lock does not stop.
+
+**Dashboard.** The Commands view has a "Switch groups" row. Its popup lists each group with the account it is on and what is left; `a` adds one, `e` edits, `x` removes, `enter` starts the plain command on the best account, `n` moves to the next, `c` applies the threshold once, `m` turns automatic switching on or off, `l` locks or unlocks, and `p` copies the MCP setup command.
+
+Groups are kept in `~/.hashi/accounts/groups.json` (mode `0600`), with each group's holds and last switch.
 
 ### Your own usage
 
@@ -476,17 +519,17 @@ Running requests count up their elapsed time, and every status pairs a symbol wi
 
 | Variable | Effect |
 |---|---|
-| `HASHI_VERSION=v0.4.8` | Install a specific release instead of the latest |
+| `HASHI_VERSION=v0.4.9` | Install a specific release instead of the latest |
 | `HASHI_INSTALL_DIR=/some/dir` | Install somewhere else |
 | `HASHI_NO_DOCTOR=1` | Skip the `hashi doctor` check at the end |
 | `HASHI_CONNECT='<invite link>'` | After installing, run `hashi connect -- <link>` instead of `hashi doctor`. Only a link of the shape the claim page builds (`https://<host>[:port]/claim/hashi_inv_<hex>`, or `http://` on loopback) is accepted; anything else stops the installer before it downloads. It fails with a clear message if the link is used up or expired |
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sidharthpunathil/hashi/main/install.sh | HASHI_VERSION=v0.4.8 sh
+curl -fsSL https://raw.githubusercontent.com/sidharthpunathil/hashi/main/install.sh | HASHI_VERSION=v0.4.9 sh
 ```
 
 ```powershell
-$env:HASHI_VERSION = "v0.4.8"; irm https://raw.githubusercontent.com/sidharthpunathil/hashi/main/install.ps1 | iex
+$env:HASHI_VERSION = "v0.4.9"; irm https://raw.githubusercontent.com/sidharthpunathil/hashi/main/install.ps1 | iex
 ```
 
 The claim page builds the one-command setup for an invited person from its own link:

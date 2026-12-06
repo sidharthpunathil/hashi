@@ -394,6 +394,21 @@ hashi account usage --refresh --json
 - Put an account on a token with `hashi token update <id> --account claude=work,personal`.
 - `hashi account disable`, `enable` and `clear-limit` take `<agent> <name>`. `hashi account remove` deletes the account and its key (ask first).
 
+### Switch between the owner's logins with a switch group
+
+A switch group is two or more of the owner's logins for one agent. The plain command moves to the next one when the login in use reaches the group's threshold.
+
+```bash
+hashi group list --json
+hashi group switch pair --json           # start on the group's best login
+hashi group next pair --limited --json   # the login in use just hit its limit
+hashi group check pair --refresh --json  # switch only if the threshold says so
+```
+
+- Only the owner makes, changes, locks or removes groups (`hashi group add`, `update`, `lock`, `remove`). Do not run them unless asked.
+- Switch only with `hashi group switch`, `next` and `check`, never with `hashi switch` to an account outside the group, even when the owner's other accounts have quota left. A locked group refuses that anyway.
+- After a switch, start a new session: running sessions keep the login they started with.
+
 ### Set up a project with accounts and a strategy
 
 A project is a folder that tokens and invites can be bound to. Bound tokens run in that folder.

@@ -38,7 +38,7 @@ hashi account usage --refresh      # how much of each plan is left
 
 ## Status
 
-Early and actively developed: v0.4.8, released November 2026. CI builds and tests every commit on Linux, macOS and Windows; Windows has seen the least real use. The HTTP API may still change before 1.0, and every change is in the [changelog](CHANGELOG.md).
+Early and actively developed: v0.4.9, released December 2026. CI builds and tests every commit on Linux, macOS and Windows; Windows has seen the least real use. The HTTP API may still change before 1.0, and every change is in the [changelog](CHANGELOG.md).
 
 ## Install
 
@@ -54,7 +54,7 @@ curl -fsSL https://raw.githubusercontent.com/sidharthpunathil/hashi/main/install
 irm https://raw.githubusercontent.com/sidharthpunathil/hashi/main/install.ps1 | iex
 ```
 
-The script downloads the build for your platform, checks its SHA-256 checksum, installs it without admin rights (to `~/.local/bin`, or `%LOCALAPPDATA%\Programs\hashi\bin` on Windows, added to your PATH) and runs `hashi doctor` to show which agents it found. Pin a release with `HASHI_VERSION=v0.4.8` ([installer options](docs/configuration.md#installer-options)).
+The script downloads the build for your platform, checks its SHA-256 checksum, installs it without admin rights (to `~/.local/bin`, or `%LOCALAPPDATA%\Programs\hashi\bin` on Windows, added to your PATH) and runs `hashi doctor` to show which agents it found. Pin a release with `HASHI_VERSION=v0.4.9` ([installer options](docs/configuration.md#installer-options)).
 
 The checksum proves the download arrived intact, not who built it. Every release archive also has a GitHub build attestation tying it to this repository's release workflow. Check one with the [GitHub CLI](https://cli.github.com):
 
@@ -166,6 +166,25 @@ Other agents and API keys show `unknown`, with their runs and reported cost toda
 - `soonest-reset`: the account whose weekly quota resets soonest, so quota that would expire unused is spent first.
 
 With any strategy, runs move off an account once it is 90% used (`--rotate-at`, 50 to 99). See [usage and strategies](docs/configuration.md#usage-and-strategies).
+
+**Switch groups.** Put two or more of your logins for one agent in a group, and Hashi moves the plain command to the next one when the login in use reaches a threshold:
+
+```bash
+hashi group add pair claude work personal --at 90   # work first, then personal
+hashi group switch pair                             # start on the group's best account
+hashi group list                                    # which account each group is on, and what is left
+```
+
+While `hashi` runs it checks every 30 seconds, using the Claude Code and Codex usage it already reads, and the dashboard log says when it switches. Without the server, `hashi group watch` does the same in a terminal, and `hashi group check --refresh` does it once (for cron or a shell hook). A login it leaves at the threshold is skipped until that window resets, so two nearly used logins do not keep trading places. Running sessions keep their login until they restart.
+
+An AI agent can switch too, but only inside the group. `hashi group next pair --limited` moves on after a limit, and `hashi group mcp pair` is an MCP server whose tools see and switch that one group:
+
+```bash
+claude mcp add hashi-switch -- hashi group mcp pair
+hashi group lock pair      # scripts and agents can no longer switch claude outside the group
+```
+
+With the lock on, a caller without a terminal cannot run `hashi switch claude <another account>`, reset claude to your own login (unless `default` is in the group) or change claude's groups; from a terminal you are asked first. Agents run as you, so the lock stops mistakes, not an agent set on getting around it ([switch groups](docs/configuration.md#switch-groups)).
 
 ## Your own usage
 

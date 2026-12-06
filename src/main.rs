@@ -1,6 +1,7 @@
 //! `hashi` command-line entry point.
 
 mod admin_cli;
+mod group_cli;
 
 use std::collections::HashMap;
 use std::io::IsTerminal;
@@ -65,6 +66,11 @@ enum Command {
         /// A login account, or `default` for your original login.
         name: Option<String>,
     },
+    /// Switch groups: a few of your logins for one agent that the plain
+    /// command moves between when the one in use is nearly used up, by
+    /// itself or when an AI agent asks, and never to any other account.
+    #[command(subcommand, after_help = group_cli::GROUP_EXAMPLES)]
+    Group(group_cli::GroupCommand),
     /// Add, update, list and remove projects: folders to share.
     #[command(subcommand, after_help = PROJECT_EXAMPLES)]
     Project(admin_cli::ProjectCommand),
@@ -658,6 +664,7 @@ async fn main() -> Result<()> {
         Some(Command::Switch { agent, name }) => {
             admin_cli::switch(&server::open_store(&home)?, &home, agent, name)
         }
+        Some(Command::Group(cmd)) => group_cli::run(&server::open_store(&home)?, &home, cmd).await,
         Some(Command::Project(cmd)) => admin_cli::project(&server::open_store(&home)?, &home, cmd),
         Some(Command::Audit { limit, json }) => {
             admin_cli::audit(&server::open_store(&home)?, limit, json)

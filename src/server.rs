@@ -1329,6 +1329,15 @@ pub async fn start_with(cfg: ServerConfig, net: NetLimits, bus: Bus) -> Result<R
         hub.install(poller, None);
     }
 
+    // Switch groups: the plain command moves on when the account in use
+    // reaches its group's threshold.
+    tasks.spawn(crate::accounts::group::run_auto(
+        Arc::clone(&store),
+        cfg.home.clone(),
+        bus.clone(),
+        cancel.clone(),
+    ));
+
     // Workers for the pools this Hashi joined, on other hosts.
     crate::pool_client::spawn(state.clone(), cfg.home.clone(), cancel.clone());
 

@@ -1745,6 +1745,17 @@ fn action_state(app: &App, action: Action) -> (String, Rgb) {
             1 => ("1 account".to_owned(), TEXT),
             n => (format!("{n} accounts"), TEXT),
         },
+        Action::Groups => {
+            let groups = app
+                .home()
+                .and_then(|h| crate::accounts::group::load(&h).ok())
+                .unwrap_or_default();
+            match groups.len() {
+                0 => ("none yet".to_owned(), TEXT),
+                1 => ("1 group".to_owned(), TEXT),
+                n => (format!("{n} groups"), TEXT),
+            }
+        }
         Action::MyUsage => {
             if app.home().is_some_and(|h| crate::stats::enabled(&h)) {
                 ("tracking on".to_owned(), TEXT)
@@ -1798,6 +1809,7 @@ pub fn action_cli(app: &App, action: Action) -> String {
         Action::AccessRequests => "hashi requests list".to_owned(),
         Action::Ask => "hashi ask \"<prompt>\"".to_owned(),
         Action::Accounts => "hashi account list".to_owned(),
+        Action::Groups => "hashi group list".to_owned(),
         Action::Projects => "hashi project list".to_owned(),
         Action::Bridges => "hashi remote list".to_owned(),
         Action::Connect => "hashi connect <invite link>".to_owned(),

@@ -2982,3 +2982,61 @@ fn every_command_has_details_without_banned_dashes() {
         }
     }
 }
+
+#[test]
+fn switch_groups_are_added_locked_and_removed_from_the_dashboard() {
+    use hashi::accounts::{AccountKind, group};
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = App::new(state_at(dir.path()), None, false);
+    for name in ["work", "personal"] {
+        app.state
+            .store
+            .add_account(AgentKind::Codex, name, AccountKind::Login)
+            .unwrap();
+    }
+    select_action(&mut app, Action::Groups);
+    app.on_key(key(KeyCode::Enter));
+    assert!(draw(&mut app, 140, 44).contains("No switch groups yet"));
+    app.on_key(key(KeyCode::Char('a')));
+    typed(&mut app, "pair");
+    app.on_key(key(KeyCode::Down));
+    for _ in 0.."claude".len() {
+        app.on_key(key(KeyCode::Backspace));
+    }
+    typed(&mut app, "codex");
+    app.on_key(key(KeyCode::Down));
+    typed(&mut app, "work,nobody");
+    app.on_key(key(KeyCode::Enter));
+    let out = draw(&mut app, 140, 44);
+    assert!(out.contains("no codex account named nobody"), "{out}");
+    for _ in 0.."nobody".len() {
+        app.on_key(key(KeyCode::Backspace));
+    }
+    typed(&mut app, "personal");
+    app.on_key(key(KeyCode::Enter));
+    assert!(
+        matches!(app.popup, Some(Popup::Groups { .. })),
+        "{:?}",
+        app.popup
+    );
+    let out = draw(&mut app, 160, 44);
+    assert!(
+        out.contains("pair") && out.contains("work, personal"),
+        "{out}"
+    );
+    assert!(out.contains("outside"), "{out}");
+    let saved = group::get(dir.path(), "pair").unwrap();
+    assert_eq!(saved.agent, AgentKind::Codex);
+    assert!(saved.auto && !saved.locked);
+
+    app.on_key(key(KeyCode::Char('l')));
+    app.on_key(key(KeyCode::Char('m')));
+    let saved = group::get(dir.path(), "pair").unwrap();
+    assert!(saved.locked && !saved.auto);
+    assert!(draw(&mut app, 160, 44).contains("manual, locked"));
+
+    app.on_key(key(KeyCode::Char('x')));
+    assert!(draw(&mut app, 140, 44).contains("Remove switch group"));
+    app.on_key(key(KeyCode::Char('y')));
+    assert!(group::load(dir.path()).unwrap().is_empty());
+}

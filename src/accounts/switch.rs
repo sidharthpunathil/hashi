@@ -396,7 +396,7 @@ fn set_active(home: &Path, agent: AgentKind, name: &str) -> std::io::Result<()> 
 
 /// Writes `text` to `path` through a temporary file, readable only by the
 /// owner, keeping the file's existing mode when it has one.
-fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
+pub(crate) fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
     }

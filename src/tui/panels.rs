@@ -36,7 +36,7 @@ fn error_under(
 }
 
 /// Field lines with the error line after the field it is about.
-fn with_errors(
+pub(super) fn with_errors(
     fields: Vec<Line<'static>>,
     error: Option<&forms::FieldError>,
     indent: usize,
@@ -62,7 +62,7 @@ fn show(frame: &mut Frame, rect: Rect, title: &str, lines: Vec<Line<'static>>) {
 }
 
 /// A popup sized to its lines.
-fn fitted(frame: &mut Frame, width: u16, title: &str, lines: Vec<Line<'static>>) {
+pub(super) fn fitted(frame: &mut Frame, width: u16, title: &str, lines: Vec<Line<'static>>) {
     let height = u16::try_from(lines.len() + 4).unwrap_or(u16::MAX);
     let rect = centered(frame.area(), width, height);
     show(frame, rect, title, lines);
@@ -87,7 +87,7 @@ fn wrap_words(text: &str, width: usize) -> Vec<String> {
     out
 }
 
-fn muted_line(s: impl Into<String>) -> Line<'static> {
+pub(super) fn muted_line(s: impl Into<String>) -> Line<'static> {
     Line::from(Span::styled(s.into(), t::muted()))
 }
 
@@ -170,6 +170,11 @@ pub fn render(app: &App, frame: &mut Frame, popup: &Popup) {
         Popup::Connect(form) => connect(frame, form, app.tick),
         Popup::ShareLogin(form) => share_login(frame, form, app.tick),
         Popup::Pool { selected } => pool(app, frame, *selected),
+        Popup::Groups { selected } => super::groups::render_list(app, frame, *selected),
+        Popup::GroupForm(form) => super::groups::render_form(frame, form, app.tick),
+        Popup::ConfirmRemoveGroup { name, .. } => {
+            super::groups::render_confirm_remove(frame, name);
+        }
         Popup::PoolOpen(form) => pool_open(frame, form),
         Popup::PoolJoin(form) => pool_join(frame, form, app.tick),
         Popup::ConfirmKickMember { name, .. } => fitted(
@@ -618,7 +623,7 @@ fn remote_answer(
 /// `columns` are each column's heading and width, 0 for the one that
 /// fills; on a narrow terminal the columns in `drop` go, first ones first.
 #[allow(clippy::too_many_arguments)]
-fn list_popup(
+pub(super) fn list_popup(
     frame: &mut Frame,
     title: &str,
     columns: &[(&'static str, u16)],

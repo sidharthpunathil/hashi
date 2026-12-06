@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.9] - 2026-12-07
+
+### Added
+
+- Switch groups. `hashi group add pair claude work personal --at 90` puts two or more of your logins for one agent (or `default`, your own login) in a group, and the plain command moves to the next one when the login in use has used that percent of a window or hits its limit. The server applies it every 30 seconds while it runs; `hashi group watch` does the same without the server and `hashi group check --refresh` does it once. The next login is chosen by `--strategy` (`in-order`, `most-left` or `soonest-reset`), and a login left at the threshold is not used again until that window resets.
+- `hashi group switch`, `next` (with `--limited` after a limit) and `check` only ever switch between the group's logins and print JSON with `--json`, so an AI agent or script can use them. `hashi group mcp <group>` is a stdio MCP server with four tools for that one group: `group_status`, `switch_account`, `switch_next` and `check_usage`.
+- `hashi group lock`: while a group is locked, callers without a terminal cannot switch its agent to another account, reset it to your own login unless `default` is in the group, or change, remove or unlock that agent's groups. From a terminal you are asked first.
+- A "Switch groups" row in the dashboard's Commands view to add, edit, remove, lock and switch groups.
+- Removing an account takes it out of its switch groups.
+
 ## [0.4.8] - 2026-11-23
 
 ### Changed

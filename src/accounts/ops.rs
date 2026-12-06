@@ -288,6 +288,11 @@ pub fn remove(
     let removed = store.remove_account(agent, name)?;
     let dir = acct::remove_dir(home, agent, name);
     store.audit(actor, "account.remove", &format!("{agent}:{name}"), "")?;
+    // Out of every switch group too; a group file that cannot be read is
+    // left alone, and the group skips the missing member.
+    if let Err(e) = acct::group::forget_account(home, agent, name) {
+        tracing::warn!(error = %e, "could not take a removed account out of its switch groups");
+    }
     Ok((removed, dir))
 }
 
