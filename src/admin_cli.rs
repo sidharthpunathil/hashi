@@ -911,7 +911,7 @@ fn parse_agent_bin(s: &str) -> std::result::Result<(AgentKind, PathBuf), String>
 }
 
 impl BinArgs {
-    fn bin(&self, agent: AgentKind) -> PathBuf {
+    pub(crate) fn bin(&self, agent: AgentKind) -> PathBuf {
         let custom = match agent {
             AgentKind::Claude => self.claude_bin.clone(),
             AgentKind::Codex => self.codex_bin.clone(),
@@ -1162,7 +1162,7 @@ pub enum AccountCommand {
 }
 
 /// Asks a yes or no question on the terminal. No means no.
-fn confirm(question: &str) -> bool {
+pub(crate) fn confirm(question: &str) -> bool {
     eprint!("{question} [y/N] ");
     let mut answer = String::new();
     std::io::stdin().read_line(&mut answer).is_ok()
@@ -1318,6 +1318,18 @@ pub fn switch(store: &Store, home: &Path, agent: AgentKind, name: Option<String>
         println!("switch with: hashi switch {agent} <{}>", names.join("|"));
         return Ok(());
     };
+    if let Err(why) = acct::group::guard(home, agent, &name) {
+        if !std::io::stdin().is_terminal() {
+            bail!(
+                "{why}. From a terminal you are asked first; an agent or script can switch \
+                 within the group with `hashi group switch <group> <account>`"
+            );
+        }
+        if !confirm(&format!("{why}. Switch anyway?")) {
+            println!("nothing changed");
+            return Ok(());
+        }
+    }
     let o = acct::ops::switch(store, home, agent, &name, "cli")?;
     let live = acct::switch::Live::from_user().ok();
     println!("{}", acct::switch::describe(home, live.as_ref(), agent));
@@ -1462,6 +1474,18 @@ pub fn account(store: &Store, home: &Path, cmd: AccountCommand) -> Result<()> {
         }
         AccountCommand::Switch { agent, name } => switch(store, home, agent, name)?,
         AccountCommand::Reset { yes } => {
+            // A locked group without `default` keeps agents and scripts
+            // from resetting its agent.
+            let blocked: Vec<String> = acct::switch::agents()
+                .into_iter()
+                .filter_map(|a| acct::group::guard(home, a, acct::DEFAULT).err())
+                .collect();
+            if !blocked.is_empty() && !std::io::stdin().is_terminal() {
+                bail!(
+                    "{}; resetting needs a terminal while that lock is on",
+                    blocked.join("; ")
+                );
+            }
             if !yes {
                 if !std::io::stdin().is_terminal() {
                     bail!("pass --yes to reset without being asked");

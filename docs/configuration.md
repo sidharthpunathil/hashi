@@ -256,6 +256,49 @@ hashi project update api --clear-account-strategy --clear-rotate-at   # back to 
 
 **Dashboard.** Agent cards show the best account's headroom, and the log and a toast say when an account crosses the threshold, is limited or recovers. `hashi serve --headless` prints the same lines.
 
+### Switch groups
+
+A switch group is two or more login accounts of one agent (or `default`, your own login) that the plain command moves between when the one in use is nearly used up. It works for every agent `hashi switch` can switch; the automatic part needs live usage, so it applies to Claude Code and Codex.
+
+```bash
+hashi group add pair claude work personal              # switch at 90%, in order, on its own
+hashi group add pair claude work default --at 80 --strategy most-left
+hashi group add spare codex a b --manual               # switch only when asked
+hashi group list                                       # each group, its accounts and what is left (--json)
+hashi group show pair                                  # one group, and what it would do now (--json)
+hashi group update pair --members work,personal,spare --at 85
+hashi group update pair --manual                       # or --auto
+hashi group switch pair                                # start on the best account (or name one)
+hashi group next pair --limited                        # the account in use hit its limit: move on now
+hashi group check                                      # apply the threshold once to every automatic group
+hashi group check pair --refresh --dry-run             # one group, after reading usage, without switching
+hashi group watch --every 300                          # keep applying it, for when the server is off
+hashi group remove pair
+```
+
+**The rule.** A group acts only while the plain command is on one of its accounts; `hashi group switch <group>` puts it there. The account in use is left once it has used `--at` percent (50 to 99, default 90) of any window, is limited, or is disabled. The next account is chosen by `--strategy` (`in-order`, `most-left` or `soonest-reset`, as in [usage and strategies](#usage-and-strategies)) among the accounts that are enabled, not limited, not held and under the threshold; an account whose usage is unknown counts as under it. When none qualifies, the group stays where it is and says when the soonest account frees up.
+
+**Holds.** An account the group leaves at the threshold, or that `next --limited` leaves, is held until the window that was over resets (an hour when the reset time is unknown), so the group does not move back to it early. Naming an account, as in `hashi group switch pair work`, ignores its hold. After switching on its own, a group waits a minute before it switches again.
+
+**`default` in a group.** While another account is switched in, the usage Hashi reads for `default` is that account's, because `default` means whatever the plain command signs in as. The group ignores those figures and treats `default` as unknown until it is back on it.
+
+**Where it runs.** The server applies the rule to every automatic group every 30 seconds and logs each switch to the dashboard log and the audit log (actor `auto:group:<name>`). At most one group per agent is automatic. `hashi group check` without a name does the same once; with a name it applies the rule to that group whether it is automatic or not. `hashi group watch` reads usage first (read only, as `account usage --refresh` does) and repeats until Ctrl-C. Removing an account takes it out of its groups.
+
+**For AI agents.** `group switch`, `group next` and `group check` print JSON with `--json`, and only ever switch between the group's accounts. `hashi group mcp <group>` runs a stdio MCP server for one group with four tools: `group_status`, `switch_account` (a member), `switch_next` (with `limited`) and `check_usage`. Nothing in it takes another group or account. Add it to your agent, for example `claude mcp add hashi-switch -- hashi group mcp pair`; its switches are audited as `agent:group:<name>`.
+
+**Locking.** `hashi group lock <group>` (or `--lock` on `add`) keeps callers without a terminal, which is how agents and scripts run commands, inside the agent's locked groups:
+
+- `hashi switch` and `hashi account switch` to an account outside them are refused, and from a terminal you are asked first;
+- `hashi account reset` is refused while `default` is outside them;
+- adding, changing, removing or unlocking that agent's groups needs a terminal;
+- the dashboard still switches to any account and can unlock, because someone is at the keyboard.
+
+`hashi group unlock <group>` needs a terminal. If `groups.json` cannot be read, every agent counts as locked until it is fixed. See the [security model](security-model.md#switch-groups) for what the lock does not stop.
+
+**Dashboard.** The Commands view has a "Switch groups" row. Its popup lists each group with the account it is on and what is left; `a` adds one, `e` edits, `x` removes, `enter` starts the plain command on the best account, `n` moves to the next, `c` applies the threshold once, `m` turns automatic switching on or off, `l` locks or unlocks, and `p` copies the MCP setup command.
+
+Groups are kept in `~/.hashi/accounts/groups.json` (mode `0600`), with each group's holds and last switch.
+
 ### Your own usage
 
 Hashi can also tell you how much you use Claude Code yourself, in any terminal or editor (with `claude`, `dclaude`, an IDE extension or a switched account). It is off until you turn it on:

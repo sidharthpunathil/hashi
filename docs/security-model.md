@@ -61,6 +61,12 @@ To show how much of a plan is left, Hashi reads the quota of Claude Code and Cod
 - **Admins only, unless you share.** Quota figures, plans and reset times are shown only to admin tokens (`GET /v1/accounts`, the refresh endpoint and the dashboard). The OpenAI-compatible API and the claim pages carry none of them. `/v1/me` and the MCP `my_usage` tool (which returns the same document) carry none either, unless you turn on `shareUsage` for that token or invite (see [remote accounts](#remote-accounts)): then both include its `agentUsage` summary, and nothing more. Refreshes are audited and limited to one per account per minute; background reads are at most one per account per minute too, back off on `429` and `403`, and wait an hour after a rejected sign-in.
 - **Off switch.** `--no-usage-poll` (or `HASHI_USAGE_POLL=0`) stops the background reads. Figures from runs are still recorded.
 
+## Switch groups
+
+A switch group moves the plain command between logins with the same code as `hashi switch`: it copies a saved login into place and keeps the one it leaves. It reads only the usage figures Hashi already keeps, and never refreshes a token.
+
+The scoped entry points (`hashi group switch`, `next`, `check` and the `hashi group mcp` tools) refuse any account outside the group before anything changes. The lock adds a terminal check to the agent's other switches and to changes of its groups. Both protect against mistakes and against an agent that wanders, not against one that is trying to get around them: an agent with a shell runs as you, so it can fake a terminal, edit `groups.json` or read your logins directly, as the [known limits](#known-limits) say. If an agent must not reach your other accounts, run it as another OS user or in a container without access to `~/.hashi`, and give it only the MCP server, started for it by you.
+
 ## Access requests
 
 Letting people ask for access is off by default: there is no ask-access page until you run `hashi requests open` (or `POST /v1/request-link`), and the link closes by itself after its hours (a week by default, a month at most) or when you close it. Asking never grants anything. Only you accept or decline, from the CLI, the dashboard or the admin API, and there is no rule that accepts on its own.

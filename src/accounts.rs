@@ -35,6 +35,8 @@ use serde::{Deserialize, Serialize};
 use crate::agent::{AgentKind, EnvOverride};
 
 pub mod commands;
+pub mod group;
+pub mod group_mcp;
 pub mod ops;
 pub mod switch;
 

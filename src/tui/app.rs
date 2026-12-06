@@ -98,6 +98,8 @@ pub enum Action {
     Ask,
     /// List and manage agent accounts.
     Accounts,
+    /// Switch groups: logins the plain command moves between.
+    Groups,
     /// The owner's own use, quota burn and their use next to shared use.
     MyUsage,
     /// List and manage projects.
@@ -132,7 +134,7 @@ pub enum Action {
 
 impl Action {
     /// Display order. [`Action::group`] starts a new heading where it changes.
-    pub const ALL: [Self; 26] = [
+    pub const ALL: [Self; 27] = [
         Self::Cloudflare,
         Self::TailscaleServe,
         Self::TailscaleFunnel,
@@ -144,6 +146,7 @@ impl Action {
         Self::AccessRequests,
         Self::Ask,
         Self::Accounts,
+        Self::Groups,
         Self::MyUsage,
         Self::Projects,
         Self::Bridges,
@@ -174,9 +177,12 @@ impl Action {
             | Self::NewToken
             | Self::AccessRequests => "Share",
             Self::Ask => "Ask",
-            Self::Accounts | Self::MyUsage | Self::Projects | Self::Bridges | Self::Connect => {
-                "Manage"
-            }
+            Self::Accounts
+            | Self::Groups
+            | Self::MyUsage
+            | Self::Projects
+            | Self::Bridges
+            | Self::Connect => "Manage",
             Self::Listen | Self::CopyUrl => "Server",
             Self::InstallCloudflared | Self::InstallTailscale => "Install",
             Self::CheckUpdate | Self::InstallUpdate | Self::Doctor | Self::Report | Self::Audit => {
@@ -215,6 +221,7 @@ impl Action {
             Self::AccessRequests => "Access requests",
             Self::Ask => "Ask an agent",
             Self::Accounts => "Accounts",
+            Self::Groups => "Switch groups",
             Self::MyUsage => "My usage",
             Self::Projects => "Projects",
             Self::Bridges => "Bridges I use",
@@ -248,6 +255,7 @@ impl Action {
             Self::AccessRequests => "people asking for access or for more, and the link",
             Self::Ask => "a prompt through the queue, or to a bridge you use",
             Self::Accounts => "add, sign in, disable and remove agent accounts",
+            Self::Groups => "move plain claude to your next login at a threshold",
             Self::MyUsage => "your own Claude Code use, quota burn, you vs shared",
             Self::Projects => "folders that tokens and invites can be bound to",
             Self::Bridges => "other people's Hashi that you connected to",
@@ -814,6 +822,20 @@ pub enum Popup {
     /// The pool: its link, who is in it, and the pools this Hashi joined.
     Pool {
         /// Selected member.
+        selected: usize,
+    },
+    /// Switch groups.
+    Groups {
+        /// Selected group.
+        selected: usize,
+    },
+    /// "New switch group" or "edit switch group" form.
+    GroupForm(Box<crate::tui::groups::GroupForm>),
+    /// Switch group removal confirmation.
+    ConfirmRemoveGroup {
+        /// The group.
+        name: String,
+        /// The row to go back to.
         selected: usize,
     },
     /// "Open the pool link" form.
@@ -1493,6 +1515,9 @@ impl App {
             | Popup::Connect(_)
             | Popup::ShareLogin(_)
             | Popup::Pool { .. }
+            | Popup::Groups { .. }
+            | Popup::GroupForm(_)
+            | Popup::ConfirmRemoveGroup { .. }
             | Popup::PoolOpen(_)
             | Popup::PoolJoin(_)
             | Popup::ConfirmKickMember { .. }
@@ -2173,6 +2198,7 @@ impl App {
             | Action::Connect
             | Action::ShareLogin
             | Action::Pool
+            | Action::Groups
             | Action::Listen
             | Action::InstallUpdate
             | Action::Doctor

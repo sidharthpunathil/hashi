@@ -167,6 +167,25 @@ Other agents and API keys show `unknown`, with their runs and reported cost toda
 
 With any strategy, runs move off an account once it is 90% used (`--rotate-at`, 50 to 99). See [usage and strategies](docs/configuration.md#usage-and-strategies).
 
+**Switch groups.** Put two or more of your logins for one agent in a group, and Hashi moves the plain command to the next one when the login in use reaches a threshold:
+
+```bash
+hashi group add pair claude work personal --at 90   # work first, then personal
+hashi group switch pair                             # start on the group's best account
+hashi group list                                    # which account each group is on, and what is left
+```
+
+While `hashi` runs it checks every 30 seconds, using the Claude Code and Codex usage it already reads, and the dashboard log says when it switches. Without the server, `hashi group watch` does the same in a terminal, and `hashi group check --refresh` does it once (for cron or a shell hook). A login it leaves at the threshold is skipped until that window resets, so two nearly used logins do not keep trading places. Running sessions keep their login until they restart.
+
+An AI agent can switch too, but only inside the group. `hashi group next pair --limited` moves on after a limit, and `hashi group mcp pair` is an MCP server whose tools see and switch that one group:
+
+```bash
+claude mcp add hashi-switch -- hashi group mcp pair
+hashi group lock pair      # scripts and agents can no longer switch claude outside the group
+```
+
+With the lock on, a caller without a terminal cannot run `hashi switch claude <another account>`, reset claude to your own login (unless `default` is in the group) or change claude's groups; from a terminal you are asked first. Agents run as you, so the lock stops mistakes, not an agent set on getting around it ([switch groups](docs/configuration.md#switch-groups)).
+
 ## Your own usage
 
 Hashi can also count your own interactive Claude Code use, not just what it runs for others. It is off until you turn it on:

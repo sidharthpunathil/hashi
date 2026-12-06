@@ -6,6 +6,7 @@ pub mod cache;
 pub mod clipboard;
 pub mod details;
 pub mod forms;
+pub mod groups;
 mod manage;
 mod panels;
 pub mod parity;

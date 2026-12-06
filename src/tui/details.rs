@@ -246,6 +246,28 @@ pub const fn details(action: Action) -> Details {
                 "A shared login shows who shared it, the agreed percent and when the share ends.",
             ],
         },
+        Action::Groups => Details {
+            about: "Groups of your own logins for one agent. When the login the plain command \
+                    uses reaches the group's threshold, the server moves it to the next one, \
+                    so you keep working without signing out.",
+            how: &[
+                "a adds a group: a name, the agent, its login accounts in order (`default` is \
+                 your own login), the percent at which it moves on, the strategy and whether \
+                 it switches on its own. e edits the selected group and x removes it.",
+                "enter starts the plain command on the group's best account, n moves to the \
+                 next one now and c applies the threshold once.",
+                "m turns switching on its own on or off; one group per agent can be \
+                 automatic. l locks the group, so agents and scripts can switch only \
+                 between its accounts.",
+                "p copies the command that gives an AI agent this group as an MCP server.",
+            ],
+            know: &[
+                "Sessions already running keep their login until they restart.",
+                "An account left at the threshold is not used again until that window resets.",
+                "The lock stops mistakes, not an agent set on getting around it: agents run as \
+                 you.",
+            ],
+        },
         Action::Projects => Details {
             about: "Folders on this machine with their own agents, accounts, models and account \
                     strategy. Tokens and invites bound to a project run their prompts in that \
