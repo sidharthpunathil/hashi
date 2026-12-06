@@ -2994,25 +2994,41 @@ fn switch_groups_are_added_locked_and_removed_from_the_dashboard() {
             .add_account(AgentKind::Codex, name, AccountKind::Login)
             .unwrap();
     }
+    app.state
+        .store
+        .add_account(AgentKind::Claude, "elsewhere", AccountKind::Login)
+        .unwrap();
     select_action(&mut app, Action::Groups);
     app.on_key(key(KeyCode::Enter));
     assert!(draw(&mut app, 140, 44).contains("No switch groups yet"));
+
+    // Name, then pick the agent from a list: its accounts are offered.
     app.on_key(key(KeyCode::Char('a')));
     typed(&mut app, "pair");
     app.on_key(key(KeyCode::Down));
-    for _ in 0.."claude".len() {
-        app.on_key(key(KeyCode::Backspace));
-    }
-    typed(&mut app, "codex");
-    app.on_key(key(KeyCode::Down));
-    typed(&mut app, "work,nobody");
-    app.on_key(key(KeyCode::Enter));
+    assert!(draw(&mut app, 140, 44).contains("elsewhere"));
+    app.on_key(key(KeyCode::Right));
     let out = draw(&mut app, 140, 44);
-    assert!(out.contains("no codex account named nobody"), "{out}");
-    for _ in 0.."nobody".len() {
-        app.on_key(key(KeyCode::Backspace));
-    }
-    typed(&mut app, "personal");
+    assert!(out.contains("codex") && !out.contains("elsewhere"), "{out}");
+    assert!(
+        out.contains("[ ]   personal") && out.contains("your own login"),
+        "{out}"
+    );
+
+    // Select personal, see that one is not enough, then select work.
+    app.on_key(key(KeyCode::Down));
+    app.on_key(key(KeyCode::Char(' ')));
+    let out = draw(&mut app, 140, 44);
+    assert!(out.contains("[x] 1 personal"), "{out}");
+    app.on_key(key(KeyCode::Enter));
+    assert!(draw(&mut app, 140, 44).contains("at least 2"));
+    app.on_key(key(KeyCode::Down));
+    app.on_key(key(KeyCode::Char(' ')));
+    // Deselect and select again.
+    app.on_key(key(KeyCode::Char(' ')));
+    assert!(draw(&mut app, 140, 44).contains("[ ]   work"));
+    app.on_key(key(KeyCode::Char(' ')));
+    assert!(draw(&mut app, 140, 44).contains("[x] 2 work"));
     app.on_key(key(KeyCode::Enter));
     assert!(
         matches!(app.popup, Some(Popup::Groups { .. })),
@@ -3021,7 +3037,7 @@ fn switch_groups_are_added_locked_and_removed_from_the_dashboard() {
     );
     let out = draw(&mut app, 160, 44);
     assert!(
-        out.contains("pair") && out.contains("work, personal"),
+        out.contains("pair") && out.contains("personal, work"),
         "{out}"
     );
     assert!(out.contains("outside"), "{out}");
@@ -3029,9 +3045,30 @@ fn switch_groups_are_added_locked_and_removed_from_the_dashboard() {
     assert_eq!(saved.agent, AgentKind::Codex);
     assert!(saved.auto && !saved.locked);
 
+    // Edit: put personal second, add default, and rename the group.
+    app.on_key(key(KeyCode::Char('e')));
+    assert!(draw(&mut app, 140, 44).contains("edit switch group"));
+    app.on_key(key(KeyCode::Char(']')));
+    app.on_key(key(KeyCode::Down));
+    app.on_key(key(KeyCode::Down));
+    app.on_key(key(KeyCode::Char(' ')));
+    app.on_key(key(KeyCode::Up));
+    app.on_key(key(KeyCode::Up));
+    app.on_key(key(KeyCode::Up));
+    app.on_key(key(KeyCode::Up));
+    for _ in 0.."pair".len() {
+        app.on_key(key(KeyCode::Backspace));
+    }
+    typed(&mut app, "duo");
+    app.on_key(key(KeyCode::Enter));
+    assert!(matches!(app.popup, Some(Popup::Groups { .. })));
+    assert!(group::get(dir.path(), "pair").is_err());
+    let saved = group::get(dir.path(), "duo").unwrap();
+    assert_eq!(saved.members, ["work", "personal", "default"]);
+
     app.on_key(key(KeyCode::Char('l')));
     app.on_key(key(KeyCode::Char('m')));
-    let saved = group::get(dir.path(), "pair").unwrap();
+    let saved = group::get(dir.path(), "duo").unwrap();
     assert!(saved.locked && !saved.auto);
     assert!(draw(&mut app, 160, 44).contains("manual, locked"));
 

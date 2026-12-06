@@ -268,6 +268,8 @@ hashi group list                                       # each group, its account
 hashi group show pair                                  # one group, and what it would do now (--json)
 hashi group update pair --members work,personal,spare --at 85
 hashi group update pair --manual                       # or --auto
+hashi group update pair --rename duo                   # a new name
+hashi group update duo --agent codex --members a,b     # move it to another agent
 hashi group switch pair                                # start on the best account (or name one)
 hashi group next pair --limited                        # the account in use hit its limit: move on now
 hashi group check                                      # apply the threshold once to every automatic group
@@ -295,7 +297,7 @@ hashi group remove pair
 
 `hashi group unlock <group>` needs a terminal. If `groups.json` cannot be read, every agent counts as locked until it is fixed. See the [security model](security-model.md#switch-groups) for what the lock does not stop.
 
-**Dashboard.** The Commands view has a "Switch groups" row. Its popup lists each group with the account it is on and what is left; `a` adds one, `e` edits, `x` removes, `enter` starts the plain command on the best account, `n` moves to the next, `c` applies the threshold once, `m` turns automatic switching on or off, `l` locks or unlocks, and `p` copies the MCP setup command.
+**Dashboard.** The Commands view has a "Switch groups" row. Its popup lists each group with the account it is on and what is left; `a` adds one, `e` edits, `x` removes, `enter` starts the plain command on the best account, `n` moves to the next, `c` applies the threshold once, `m` turns automatic switching on or off, `l` locks or unlocks, and `p` copies the MCP setup command. In the add and edit form you pick the agent with `←` and `→`, and the accounts from a list of that agent's logins (with `default` and what is left of each): `space` selects or clears the highlighted one, and `[` and `]` move it up or down the order. Editing can change everything, the name and agent included.
 
 Groups are kept in `~/.hashi/accounts/groups.json` (mode `0600`), with each group's holds and last switch.
 

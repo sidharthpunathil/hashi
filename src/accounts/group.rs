@@ -213,7 +213,8 @@ pub fn check_name(name: &str) -> Result<(), String> {
     }
 }
 
-/// Checks `g` against the accounts in `store` and the other groups.
+/// Checks `g` against the accounts in `store` and `others`, every group
+/// but the one being checked (before a rename, that is its old name).
 ///
 /// # Errors
 ///
@@ -256,9 +257,7 @@ pub fn validate(store: &Store, others: &[Group], g: &Group) -> Result<()> {
         }
     }
     if g.auto
-        && let Some(other) = others
-            .iter()
-            .find(|o| o.name != g.name && o.agent == g.agent && o.auto)
+        && let Some(other) = others.iter().find(|o| o.agent == g.agent && o.auto)
     {
         bail!(
             "switch group {} already switches {} on its own; make one of them manual with --manual",
@@ -267,6 +266,24 @@ pub fn validate(store: &Store, others: &[Group], g: &Group) -> Result<()> {
         );
     }
     Ok(())
+}
+
+/// The accounts a group of `agent` can hold: its login accounts of this
+/// machine, as `hashi account list` orders them, then `default` (the
+/// owner's own login).
+///
+/// # Errors
+///
+/// Fails on database errors.
+pub fn candidates(store: &Store, agent: AgentKind) -> Result<Vec<String>> {
+    let mut out: Vec<String> = store
+        .list_accounts()?
+        .into_iter()
+        .filter(|a| a.agent == agent && a.kind == AccountKind::Login && a.shared_by.is_none())
+        .map(|a| a.name)
+        .collect();
+    out.push(acct::DEFAULT.to_owned());
+    Ok(out)
 }
 
 /// Parses a member list: `work,personal` or `work personal`.
@@ -1239,6 +1256,8 @@ mod tests {
         let mut other = ok.clone();
         other.name = "second".into();
         let err = validate(&store, std::slice::from_ref(&ok), &other).unwrap_err();
+        // Renaming a group is checked against the others only.
+        validate(&store, &[], &other).unwrap();
         assert!(err.to_string().contains("--manual"), "{err}");
         other.auto = false;
         validate(&store, &[ok], &other).unwrap();

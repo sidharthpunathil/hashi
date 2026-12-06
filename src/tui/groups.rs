@@ -8,31 +8,45 @@ use ratatui::widgets::Cell;
 
 use super::app::{App, Popup};
 use super::forms::{FieldError, edit};
-use super::panels::{fitted, list_popup, muted_line, with_errors};
+use super::panels::{fitted, list_popup, muted_line};
 use super::theme as t;
 use super::ui::{form_field, form_text, form_toggle, key_hint, plain, strong};
 use crate::accounts::group::{self, Group, Report};
 use crate::accounts::{self as acct};
 use crate::agent::AgentKind;
 use crate::usage::Strategy;
-use crate::util::now_ms;
+use crate::util::{now_ms, truncate};
 
 /// Who the audit log says switched from here.
 const BY: &str = "dashboard";
 
+/// One account the form can put in the group.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Pick {
+    /// Account name.
+    pub name: String,
+    /// What to show next to it: usage, in use, disabled.
+    pub note: String,
+}
+
 /// The add or edit form.
 #[derive(Debug, Clone)]
 pub struct GroupForm {
-    /// The group being edited, or `None` for a new one.
+    /// The group being edited (its name before any rename), or `None` for
+    /// a new one.
     pub editing: Option<String>,
     /// Focused field: name, agent, accounts, switch at, strategy, mode.
     pub field: usize,
     /// Name.
     pub name: String,
-    /// Agent.
-    pub agent: String,
-    /// Accounts, separated by commas.
-    pub members: String,
+    /// The agent whose plain command it switches.
+    pub agent: AgentKind,
+    /// The accounts it can hold, for the agent.
+    pub choices: Vec<Pick>,
+    /// The highlighted account while the accounts field is focused.
+    pub cursor: usize,
+    /// The accounts in the group, in order.
+    pub picked: Vec<String>,
     /// Percent used at which it moves on.
     pub at: u8,
     /// Index into [`Strategy::ALL`].
@@ -46,19 +60,24 @@ pub struct GroupForm {
 impl GroupForm {
     /// Number of fields.
     pub const FIELDS: usize = 6;
+    /// The accounts field.
+    pub const ACCOUNTS: usize = 2;
     /// Labels, in field order.
     pub const LABELS: [&'static str; Self::FIELDS] =
         ["name", "agent", "accounts", "switch at", "strategy", "mode"];
 
-    /// An empty form for a Claude Code group.
+    /// An empty form for a Claude Code group. Its choices are filled by
+    /// the dashboard, which knows the accounts.
     #[must_use]
     pub fn new() -> Self {
         Self {
             editing: None,
             field: 0,
             name: String::new(),
-            agent: "claude".to_owned(),
-            members: String::new(),
+            agent: AgentKind::Claude,
+            choices: Vec::new(),
+            cursor: 0,
+            picked: Vec::new(),
             at: crate::usage::DEFAULT_ROTATE_AT,
             strategy: 0,
             auto: true,
@@ -66,15 +85,17 @@ impl GroupForm {
         }
     }
 
-    /// A form for changing `g`.
+    /// A form for changing `g`, on its accounts.
     #[must_use]
     pub fn edit(g: &Group) -> Self {
         Self {
             editing: Some(g.name.clone()),
-            field: 2,
+            field: Self::ACCOUNTS,
             name: g.name.clone(),
-            agent: g.agent.as_str().to_owned(),
-            members: g.members.join(","),
+            agent: g.agent,
+            choices: Vec::new(),
+            cursor: 0,
+            picked: g.members.clone(),
             at: g.switch_at,
             strategy: Strategy::ALL
                 .iter()
@@ -85,17 +106,58 @@ impl GroupForm {
         }
     }
 
-    fn text_mut(&mut self) -> Option<&mut String> {
-        match self.field {
-            0 if self.editing.is_none() => Some(&mut self.name),
-            1 if self.editing.is_none() => Some(&mut self.agent),
-            2 => Some(&mut self.members),
-            _ => None,
+    /// The account under the cursor.
+    fn current(&self) -> Option<&str> {
+        self.choices.get(self.cursor).map(|c| c.name.as_str())
+    }
+
+    /// Puts the account under the cursor in the group, last, or takes it
+    /// out.
+    pub fn toggle(&mut self) {
+        let Some(name) = self.current().map(str::to_owned) else {
+            return;
+        };
+        if let Some(i) = self.picked.iter().position(|p| *p == name) {
+            self.picked.remove(i);
+        } else {
+            self.picked.push(name);
         }
     }
 
-    fn step(&mut self, by: isize) {
+    /// Moves the account under the cursor earlier (`by` < 0) or later in
+    /// the group's order.
+    pub fn reorder(&mut self, by: isize) {
+        let Some(name) = self.current() else {
+            return;
+        };
+        let Some(i) = self.picked.iter().position(|p| p == name) else {
+            return;
+        };
+        let j = i.saturating_add_signed(by);
+        if j < self.picked.len() && j != i {
+            self.picked.swap(i, j);
+        }
+    }
+
+    /// Changes the focused choice by `by`. Returns whether the agent
+    /// changed, which empties the accounts.
+    fn step(&mut self, by: isize) -> bool {
         match self.field {
+            1 => {
+                let agents = acct::switch::agents();
+                let i = agents.iter().position(|a| *a == self.agent).unwrap_or(0);
+                let next = agents
+                    .get(super::forms::cycle(i, agents.len(), by))
+                    .copied()
+                    .unwrap_or(self.agent);
+                let changed = next != self.agent;
+                self.agent = next;
+                if changed {
+                    self.picked.clear();
+                    self.cursor = 0;
+                }
+                return changed;
+            }
             3 => {
                 let next = i16::from(self.at) + if by < 0 { -5 } else { 5 };
                 self.at = u8::try_from(next.clamp(
@@ -107,6 +169,27 @@ impl GroupForm {
             4 => self.strategy = super::forms::cycle(self.strategy, Strategy::ALL.len(), by),
             5 => self.auto = !self.auto,
             _ => {}
+        }
+        false
+    }
+
+    /// Moves to the next or previous field, or through the accounts while
+    /// that field is focused.
+    fn move_by(&mut self, by: isize, through_accounts: bool) {
+        if through_accounts && self.field == Self::ACCOUNTS {
+            let j = self.cursor.checked_add_signed(by);
+            if let Some(j) = j.filter(|j| *j < self.choices.len()) {
+                self.cursor = j;
+                return;
+            }
+        }
+        self.field = super::forms::cycle(self.field, Self::FIELDS, by);
+        if self.field == Self::ACCOUNTS {
+            self.cursor = if by < 0 {
+                self.choices.len().saturating_sub(1)
+            } else {
+                0
+            };
         }
     }
 
@@ -152,7 +235,7 @@ impl App {
             return Some(Popup::Groups { selected });
         }
         if code == KeyCode::Char('a') {
-            return Some(Popup::GroupForm(Box::default()));
+            return self.group_form(GroupForm::new());
         }
         let (Some(home), Some(g)) = (self.home(), groups.get(selected).cloned()) else {
             return Some(Popup::Groups { selected });
@@ -173,12 +256,13 @@ impl App {
                 Ok(r) => self.after_switch(&r),
                 Err(e) => self.notify(format!("{e:#}")),
             },
-            KeyCode::Char('e') => return Some(Popup::GroupForm(Box::new(GroupForm::edit(&g)))),
+            KeyCode::Char('e') => return self.group_form(GroupForm::edit(&g)),
             KeyCode::Char('m') => {
                 let mut all = groups;
                 let mut changed = g.clone();
                 changed.auto = !g.auto;
-                match group::validate(&store, &all, &changed) {
+                let others: Vec<Group> = all.iter().filter(|x| x.name != g.name).cloned().collect();
+                match group::validate(&store, &others, &changed) {
                     Ok(()) => {
                         all[selected] = changed;
                         match group::save(&home, &all) {
@@ -269,42 +353,99 @@ impl App {
         }
     }
 
+    /// Fills the form's choices with the agent's login accounts and
+    /// `default`, each with what is left of it.
+    pub(crate) fn fill_picks(&self, form: &mut GroupForm) {
+        let store = &self.state.store;
+        let home = self.home();
+        let active = home
+            .as_ref()
+            .map(|h| acct::switch::active(h, form.agent))
+            .unwrap_or_default();
+        let mut names = group::candidates(store, form.agent).unwrap_or_default();
+        for p in &form.picked {
+            if !names.contains(p) {
+                names.push(p.clone());
+            }
+        }
+        let now = now_ms();
+        form.choices = names
+            .into_iter()
+            .map(|name| {
+                let mut notes = Vec::new();
+                if name == acct::DEFAULT {
+                    notes.push("your own login".to_owned());
+                }
+                match store.get_account(form.agent, &name) {
+                    Ok(Some(a)) if a.disabled => notes.push("disabled".to_owned()),
+                    Ok(None) if name != acct::DEFAULT => notes.push("removed".to_owned()),
+                    _ => {}
+                }
+                if name == active {
+                    notes.push("in use".to_owned());
+                }
+                // `default` shows someone else's figures while switched away.
+                if (name != acct::DEFAULT || name == active)
+                    && let Ok(s) = store.account_summary(form.agent, &name, form.at, now)
+                    && let Some(h) = s.headroom_pct()
+                {
+                    notes.push(format!("{h}% left"));
+                }
+                Pick {
+                    name,
+                    note: notes.join(", "),
+                }
+            })
+            .collect();
+        form.cursor = form.cursor.min(form.choices.len().saturating_sub(1));
+    }
+
+    /// A form with its choices filled.
+    fn group_form(&self, mut form: GroupForm) -> Option<Popup> {
+        self.fill_picks(&mut form);
+        Some(Popup::GroupForm(Box::new(form)))
+    }
+
     /// Keys in the add or edit form.
     pub(crate) fn group_form_key(
         &mut self,
         mut form: Box<GroupForm>,
         code: KeyCode,
     ) -> Option<Popup> {
-        let editing = form.editing.is_some();
+        let on_accounts = form.field == GroupForm::ACCOUNTS;
+        let choice = matches!(form.field, 1 | 3..=5);
         match code {
             KeyCode::Esc => return Some(Popup::Groups { selected: 0 }),
             KeyCode::Enter => return self.save_group(form),
-            _ if super::manage::nav(&mut form.field, GroupForm::FIELDS, code, |i| {
-                editing && i < 2
-            }) => {}
-            KeyCode::Left if form.field >= 3 => form.step(-1),
-            KeyCode::Right | KeyCode::Char(' ') if form.field >= 3 => form.step(1),
-            _ => {
-                if let Some(text) = form.text_mut()
-                    && edit(text, code, 200)
-                {
-                    form.error = None;
+            KeyCode::Down => form.move_by(1, true),
+            KeyCode::Up => form.move_by(-1, true),
+            KeyCode::Tab => form.move_by(1, false),
+            KeyCode::BackTab => form.move_by(-1, false),
+            KeyCode::Char(' ') if on_accounts => form.toggle(),
+            KeyCode::Char('[' | '-') if on_accounts => form.reorder(-1),
+            KeyCode::Char(']' | '+') if on_accounts => form.reorder(1),
+            KeyCode::Left if choice => {
+                if form.step(-1) {
+                    self.fill_picks(&mut form);
                 }
             }
+            KeyCode::Right | KeyCode::Char(' ') if choice => {
+                if form.step(1) {
+                    self.fill_picks(&mut form);
+                }
+            }
+            _ if form.field == 0 => {
+                edit(&mut form.name, code, 32);
+            }
+            _ => return Some(Popup::GroupForm(form)),
         }
+        form.error = None;
         Some(Popup::GroupForm(form))
     }
 
     fn save_group(&mut self, mut form: Box<GroupForm>) -> Option<Popup> {
         let Some(home) = self.home() else {
             return Some(Popup::GroupForm(form));
-        };
-        let agent = match form.agent.trim().parse::<AgentKind>() {
-            Ok(a) => a,
-            Err(e) => {
-                form.error = Some((1, e.to_string()));
-                return Some(Popup::GroupForm(form));
-            }
         };
         let mut all = match group::load(&home) {
             Ok(g) => g,
@@ -314,60 +455,80 @@ impl App {
             }
         };
         let name = form.name.trim().to_owned();
-        let members = group::parse_members(&[form.members.clone()]);
-        let mut g = match &form.editing {
-            Some(old) => match all.iter().find(|g| g.name == *old) {
+        let old = form.editing.clone();
+        let others: Vec<Group> = all
+            .iter()
+            .filter(|g| Some(&g.name) != old.as_ref())
+            .cloned()
+            .collect();
+        if others.iter().any(|g| g.name == name) {
+            form.error = Some((0, format!("a switch group named {name} already exists")));
+            return Some(Popup::GroupForm(form));
+        }
+        let mut g = match &old {
+            Some(o) => match all.iter().find(|g| g.name == *o) {
                 Some(g) => g.clone(),
                 None => {
-                    form.error = Some((0, format!("switch group {old} is gone")));
+                    form.error = Some((0, format!("switch group {o} is gone")));
                     return Some(Popup::GroupForm(form));
                 }
             },
-            None => {
-                if all.iter().any(|g| g.name == name) {
-                    form.error = Some((0, format!("a switch group named {name} already exists")));
-                    return Some(Popup::GroupForm(form));
-                }
-                Group::new(&name, agent, Vec::new())
-            }
+            None => Group::new(&name, form.agent, Vec::new()),
         };
-        g.held.retain(|k, _| members.contains(k));
-        g.members = members;
+        if g.agent != form.agent {
+            g.held.clear();
+            g.last = None;
+        }
+        g.name.clone_from(&name);
+        g.agent = form.agent;
+        g.held.retain(|k, _| form.picked.contains(k));
+        g.members.clone_from(&form.picked);
         g.switch_at = form.at;
         g.strategy = form.strategy();
         g.auto = form.auto;
-        if let Err(e) = group::validate(&self.state.store, &all, &g) {
+        if let Err(e) = group::validate(&self.state.store, &others, &g) {
             let text = format!("{e:#}");
             let field = if text.contains("group name") {
                 0
-            } else if text.contains("cannot be switched")
-                || text.contains("switch") && text.contains("agent")
-            {
-                1
             } else if text.contains("on its own") {
                 5
+            } else if text.contains("percent") {
+                3
+            } else if text.contains("cannot be switched") || text.contains("cannot switch") {
+                1
             } else {
-                2
+                GroupForm::ACCOUNTS
             };
             form.error = Some((field, text));
             return Some(Popup::GroupForm(form));
         }
-        let detail = format!("{}: {}", g.agent, g.members.join(","));
-        let action = if form.editing.is_some() {
-            match all.iter_mut().find(|x| x.name == g.name) {
-                Some(slot) => *slot = g.clone(),
-                None => all.push(g.clone()),
+        let detail = match &old {
+            Some(o) if *o != g.name => format!(
+                "renamed to {}; {}: {}",
+                g.name,
+                g.agent,
+                g.members.join(",")
+            ),
+            _ => format!("{}: {}", g.agent, g.members.join(",")),
+        };
+        let action = match &old {
+            Some(o) => {
+                match all.iter_mut().find(|x| x.name == *o) {
+                    Some(slot) => *slot = g.clone(),
+                    None => all.push(g.clone()),
+                }
+                "group.update"
             }
-            "group.update"
-        } else {
-            all.push(g.clone());
-            "group.add"
+            None => {
+                all.push(g.clone());
+                "group.add"
+            }
         };
         if let Err(e) = group::save(&home, &all) {
             form.error = Some((0, format!("{e:#}")));
             return Some(Popup::GroupForm(form));
         }
-        self.audit(action, &g.name, &detail);
+        self.audit(action, old.as_deref().unwrap_or(&g.name), &detail);
         let active = acct::switch::active(&home, g.agent);
         self.notify(if g.has(&active) {
             format!("saved {}; plain {} is on {active}", g.name, g.agent)
@@ -487,78 +648,133 @@ pub(crate) fn render_form(frame: &mut Frame, form: &GroupForm, tick: u64) {
     const W: usize = 10;
     let f = |i: usize| form.field == i;
     let label = |i: usize| GroupForm::LABELS[i];
-    let fixed = |s: &str| vec![Span::styled(s.to_owned(), t::muted())];
-    let fields = vec![
-        form_field(
+    // Each field's lines, so an error goes under the field's last one.
+    let mut fields: Vec<Vec<Line<'static>>> = vec![
+        vec![form_field(
             f(0),
             label(0),
             W,
-            if form.editing.is_some() {
-                fixed(&form.name)
-            } else {
-                form_text(&form.name, f(0), "pair", tick)
-            },
-        ),
-        form_field(
+            form_text(&form.name, f(0), "pair", tick),
+        )],
+        vec![form_field(
             f(1),
             label(1),
             W,
-            if form.editing.is_some() {
-                fixed(&form.agent)
-            } else {
-                form_text(&form.agent, f(1), "claude", tick)
-            },
-        ),
-        form_field(
-            f(2),
+            form_toggle(form.agent.as_str(), f(1)),
+        )],
+    ];
+    let focused = f(GroupForm::ACCOUNTS);
+    let mut accounts = Vec::new();
+    for (i, c) in form.choices.iter().enumerate() {
+        let at = form.picked.iter().position(|p| *p == c.name);
+        let here = focused && i == form.cursor;
+        let mark = match at {
+            Some(n) => format!("[x] {} ", n + 1),
+            None => "[ ]   ".to_owned(),
+        };
+        let name_style = if here {
+            t::bold(t::ORCHID)
+        } else if at.is_some() {
+            plain()
+        } else {
+            t::muted()
+        };
+        let value = vec![
+            Span::styled(
+                mark,
+                if at.is_some() {
+                    t::fg(t::MINT)
+                } else {
+                    t::muted()
+                },
+            ),
+            Span::styled(format!("{:<14}", truncate(&c.name, 14)), name_style),
+            Span::styled(truncate(&c.note, 34), t::muted()),
+        ];
+        if i == 0 {
+            accounts.push(form_field(focused, label(2), W, value));
+        } else {
+            let mut spans = vec![Span::raw(" ".repeat(W + 2))];
+            spans.extend(value);
+            accounts.push(Line::from(spans));
+        }
+    }
+    if accounts.is_empty() {
+        accounts.push(form_field(
+            focused,
             label(2),
             W,
-            form_text(&form.members, f(2), "work,personal", tick),
-        ),
-        form_field(
-            f(3),
-            label(3),
-            W,
-            form_toggle(&format!("{}% used", form.at), f(3)),
-        ),
-        form_field(
-            f(4),
-            label(4),
-            W,
-            form_toggle(form.strategy().as_str(), f(4)),
-        ),
-        form_field(
+            vec![Span::styled(
+                "no accounts for this agent".to_owned(),
+                t::muted(),
+            )],
+        ));
+    }
+    fields.push(accounts);
+    fields.push(vec![form_field(
+        f(3),
+        label(3),
+        W,
+        form_toggle(&format!("{}% used", form.at), f(3)),
+    )]);
+    fields.push(vec![form_field(
+        f(4),
+        label(4),
+        W,
+        form_toggle(form.strategy().as_str(), f(4)),
+    )]);
+    fields.push(vec![form_field(
+        f(5),
+        label(5),
+        W,
+        form_toggle(
+            if form.auto {
+                "switch on its own"
+            } else {
+                "only when asked"
+            },
             f(5),
-            label(5),
-            W,
-            form_toggle(
-                if form.auto {
-                    "switch on its own"
-                } else {
-                    "only when asked"
-                },
-                f(5),
-            ),
         ),
-    ];
-    let mut lines = with_errors(fields, form.error.as_ref(), W + 2);
+    )]);
+    let mut lines = Vec::new();
+    for (i, block) in fields.into_iter().enumerate() {
+        lines.extend(block);
+        if let Some((_, e)) = form.error.as_ref().filter(|(field, _)| *field == i) {
+            lines.push(Line::from(vec![
+                Span::raw(" ".repeat(W + 2)),
+                Span::styled(format!("✗ {e}"), t::fg(t::ROSE)),
+            ]));
+        }
+    }
     lines.push(Line::raw(""));
-    lines.push(muted_line(
-        "  Login accounts in order, and `default` for your own login.",
-    ));
+    lines.push(muted_line(if focused {
+        "  space selects or clears an account; [ and ] move it up or down."
+    } else {
+        "  The plain command starts on account 1 and moves down the list."
+    }));
     lines.push(Line::raw(""));
-    lines.push(key_hint(&[
-        ("↑↓", "field"),
-        ("←→", "change"),
-        ("enter", "save"),
-        ("esc", "back"),
-    ]));
+    lines.push(key_hint(if focused {
+        &[
+            ("↑↓", "account"),
+            ("space", "select"),
+            ("[ ]", "order"),
+            ("enter", "save"),
+            ("esc", "back"),
+        ][..]
+    } else {
+        &[
+            ("↑↓", "field"),
+            ("←→", "change"),
+            ("enter", "save"),
+            ("esc", "back"),
+        ][..]
+    }));
     let title = if form.editing.is_some() {
         "edit switch group"
     } else {
         "new switch group"
     };
-    fitted(frame, 76, title, lines);
+    fitted(frame, 84, title, lines);
 }
 
 /// Draws the remove confirmation.
