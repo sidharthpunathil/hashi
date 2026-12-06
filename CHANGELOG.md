@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.9] - 2026-12-07
+
 ### Added
 
 - Switch groups. `hashi group add pair claude work personal --at 90` puts two or more of your logins for one agent (or `default`, your own login) in a group, and the plain command moves to the next one when the login in use has used that percent of a window or hits its limit. The server applies it every 30 seconds while it runs; `hashi group watch` does the same without the server and `hashi group check --refresh` does it once. The next login is chosen by `--strategy` (`in-order`, `most-left` or `soonest-reset`), and a login left at the threshold is not used again until that window resets.
