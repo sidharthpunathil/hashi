@@ -539,7 +539,7 @@ pub async fn run(store: &Store, home: &Path, cmd: GroupCommand) -> Result<()> {
                                     terminal_safe(&line)
                                 );
                             }
-                            last.insert(r.group.clone(), kind);
+                            last.insert(r.group, kind);
                         }
                     }
                     Err(e) => eprintln!("warning: {e}"),
