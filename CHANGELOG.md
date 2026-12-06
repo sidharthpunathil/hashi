@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
 ### Changed
 
 - The dashboard's switch group form picks the agent from a list and the accounts from a checklist of that agent's logins and `default`, each with what is left of it. `space` selects or clears an account, and `[` and `]` change its place in the order, instead of typing names.
