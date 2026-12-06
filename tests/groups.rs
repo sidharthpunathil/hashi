@@ -253,6 +253,32 @@ fn a_group_never_switches_outside_its_members() {
     rig.ok(&[
         "group", "add", "second", "codex", "work", "other", "--manual",
     ]);
+
+    // Rename, and move to another agent with that agent's accounts.
+    let err = rig.fails(&["group", "update", "second", "--rename", "pair"]);
+    assert!(err.contains("already exists"), "{err}");
+    let out = rig.ok(&["group", "update", "second", "--rename", "spare"]);
+    assert!(out.contains("spare  codex"), "{out}");
+    let err = rig.fails(&["group", "update", "spare", "--agent", "claude"]);
+    assert!(err.contains("--members"), "{err}");
+    let err = rig.fails(&[
+        "group",
+        "update",
+        "spare",
+        "--agent",
+        "claude",
+        "--members",
+        "default,work",
+    ]);
+    assert!(err.contains("no claude account named work"), "{err}");
+    let groups = rig.groups_json();
+    let names: Vec<&str> = groups["groups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|g| g["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["pair", "spare"]);
 }
 
 #[test]

@@ -68,10 +68,17 @@ pub enum GroupCommand {
         #[arg(long)]
         json: bool,
     },
-    /// Change a switch group's accounts, threshold, strategy or mode.
+    /// Change a switch group: its name, agent, accounts, threshold,
+    /// strategy or mode.
     Update {
         /// The group.
         name: String,
+        /// A new name.
+        #[arg(long, value_name = "NAME")]
+        rename: Option<String>,
+        /// Move the group to another agent; give its accounts with --members.
+        #[arg(long, requires = "members")]
+        agent: Option<AgentKind>,
         /// The new account list, in order, separated by commas.
         #[arg(long, value_delimiter = ',', num_args = 1..)]
         members: Option<Vec<String>>,
@@ -421,6 +428,8 @@ pub async fn run(store: &Store, home: &Path, cmd: GroupCommand) -> Result<()> {
         }
         GroupCommand::Update {
             name,
+            rename,
+            agent,
             members,
             at,
             strategy,
@@ -433,6 +442,21 @@ pub async fn run(store: &Store, home: &Path, cmd: GroupCommand) -> Result<()> {
             };
             needs_terminal(home, groups[i].agent, "changing a group")?;
             let mut g = groups[i].clone();
+            if let Some(new) = rename {
+                if groups.iter().any(|x| x.name == new && x.name != name) {
+                    bail!(
+                        "a switch group named {} already exists",
+                        terminal_safe(&new)
+                    );
+                }
+                g.name = new;
+            }
+            if let Some(a) = agent.filter(|a| *a != g.agent) {
+                needs_terminal(home, a, "moving a group to it")?;
+                g.agent = a;
+                g.held.clear();
+                g.last = None;
+            }
             if let Some(m) = members {
                 g.members = group::parse_members(&m);
                 let keep = g.members.clone();
@@ -450,16 +474,22 @@ pub async fn run(store: &Store, home: &Path, cmd: GroupCommand) -> Result<()> {
             if manual {
                 g.auto = false;
             }
-            group::validate(store, &groups, &g)?;
+            let others: Vec<Group> = groups.iter().filter(|x| x.name != name).cloned().collect();
+            group::validate(store, &others, &g)?;
             groups[i] = g.clone();
             group::save(home, &groups)?;
-            store.audit(
-                "cli",
-                "group.update",
-                &name,
-                &format!("{}: {}", g.agent, g.members.join(",")),
-            )?;
-            print_status(&group::status(store, home, &name)?);
+            let detail = if g.name == name {
+                format!("{}: {}", g.agent, g.members.join(","))
+            } else {
+                format!(
+                    "renamed to {}; {}: {}",
+                    g.name,
+                    g.agent,
+                    g.members.join(",")
+                )
+            };
+            store.audit("cli", "group.update", &name, &detail)?;
+            print_status(&group::status(store, home, &g.name)?);
         }
         GroupCommand::Remove { name, yes } => {
             let g = group::get(home, &name)?;
