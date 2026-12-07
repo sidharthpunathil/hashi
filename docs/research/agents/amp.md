@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** npm:@ampcode/cli-darwin-arm64@0.0.1794816357-gc47859 (closed; Bun-compiled binary, embedded JS and help strings grepped, not executed) plus https://ampcode.com/docs/cli/execute-mode, /docs/cli/streaming-json, /docs/cli/settings, /docs/tools
 - **License:** Proprietary (SEE LICENSE IN LICENSE.md)
-- **Version checked:** 0.0.1794816357-gc47859
+- **Version checked:** 0.0.1794816357-gc47859; re-checked against 0.0.1796587248-g270894 (2026-12-07)
 - **Install:** curl -fsSL https://ampcode.com/install.sh | bash | npm install -g @ampcode/cli (formerly @sourcegraph/amp, now a shim)
 - **Headless call:** `amp --stream-json`, prompt flag eq `--execute=`
 - **Runs tools without asking when headless:** yes, so it is opt-in
 
 ## Notes
+
+**Re-check against 0.0.1796587248-g270894 (2026-12-07)**: strings of the `@ampcode/cli-darwin-arm64` Bun binaries for both versions (bytecode, so names only) and the tools docs. Headless flags, environment variables and stream-json field names are unchanged. New `--orb-resources` needs `--executor orb`, which is already stripped. Usage limit copy ("usage is at its monthly limit", "usage limit has been reached", "exceeded your usage limit") now counts as a limit. `amp.permissions`, `amp.guardedFiles.allowlist` and `amp.dangerouslyAllowAll` are scheduled for removal in favour of plugins, so a future read-only setup should be a plugin, not a settings file.
 
 ## How this was derived
 Nothing was executed. `@sourcegraph/amp` is now a shim ("Renamed to @ampcode/cli"); `@ampcode/cli` ships per-platform Bun-compiled binaries. I grepped `@ampcode/cli-darwin-arm64@0.0.1794816357-gc47859` (`strings` plus raw-byte search) for flag help and error text, and read the official docs pages execute-mode, streaming-json, settings and tools. The parser is commander (strings `exitOverride`, `configureOutput`, `optional-option`). The stream-json event schema is documented verbatim at https://ampcode.com/docs/cli/streaming-json; fixtures are adapted from its examples, not recorded.

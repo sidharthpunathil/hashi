@@ -22,8 +22,9 @@ use serde::Deserialize;
 use super::{AgentConfig, AgentError, AgentOutput, Invocation};
 
 /// Flags that let Cursor apply changes, run commands or start MCP servers
-/// without confirmation.
-const UNSAFE_FLAGS: [&str; 4] = ["-f", "--force", "--yolo", "--approve-mcps"];
+/// without confirmation. `--auto-review` lets a server classifier run the
+/// tool calls it judges safe.
+const UNSAFE_FLAGS: [&str; 5] = ["-f", "--force", "--yolo", "--approve-mcps", "--auto-review"];
 
 /// Sandbox mode passed to `--sandbox`. A constant rather than a config field
 /// because `AgentConfig::sandbox` holds Codex policy names.
@@ -31,9 +32,9 @@ const SANDBOX: &str = "enabled";
 
 /// Extra environment for the child.
 ///
-/// None: the docs list only `CURSOR_API_KEY` (inherited from Hashi's own
-/// environment when the owner sets it) and document no variable that turns
-/// off update or telemetry prompts.
+/// None: no documented variable turns off update or telemetry prompts. The
+/// credential variables the CLI reads (`CURSOR_*` and, from 2026.12, the
+/// `GROK_BUILD_*` names it checks first) are removed for accounts instead.
 #[must_use]
 pub fn env(_workdir: &Path) -> Vec<(String, String)> {
     Vec::new()

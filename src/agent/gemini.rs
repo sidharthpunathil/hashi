@@ -38,18 +38,18 @@ pub fn env(_workdir: &Path) -> Vec<(String, String)> {
 /// `(path, value)` pairs in `settings.json`.
 ///
 /// - `advanced.ignoreLocalEnv`: `findEnvFile` in
-///   `packages/cli/src/config/settings.ts:607-643` walks up from the working
+///   `packages/cli/src/config/settings.ts:617-653` walks up from the working
 ///   directory to the filesystem root and loads the first `.env` it finds
 ///   (and `~/.env` as a fallback), which for a workspace under the owner's
 ///   home is the owner's `~/.env`. No environment variable turns this off
-///   (`--ignore-env` is sniffed from argv at `settings.ts:724-726` but is
+///   (`--ignore-env` is sniffed from argv at `settings.ts:734-736` but is
 ///   not a declared option, and `config.ts:515` parses strictly); the setting
-///   (`settingsSchema.ts:2059`) does, and then only a `.env` directly in
-///   `homedir()` loads (`settings.ts:623`), which with `GEMINI_CLI_HOME`
+///   (`settingsSchema.ts:2077`) does, and then only a `.env` directly in
+///   `homedir()` loads (`settings.ts:633`), which with `GEMINI_CLI_HOME`
 ///   set is the account directory (`packages/core/src/utils/paths.ts:22-28`).
 ///   The `.gemini/.env` files on the walk load only in a trusted workspace,
 ///   which a Hashi workspace is not when the settings load: `--skip-trust`
-///   takes effect after them (`config.ts:527-529`, `gemini.tsx:494,522`),
+///   takes effect after them (`config.ts:530-532`, `gemini.tsx:494,522`),
 ///   and an inherited `GEMINI_CLI_TRUST_WORKSPACE` is removed with the other
 ///   credential variables.
 /// - `security.auth.selectedType`, for a key account only: `gemini-api-key`

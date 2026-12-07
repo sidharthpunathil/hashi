@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:Kilo-Org/kilocode
 - **License:** MIT
-- **Version checked:** 7.8.28 (source, main); installed 1.0.16 npm wrapper whose native binary is SIGKILLed on launch
+- **Version checked:** 7.8.28 (source, main); installed 1.0.16 npm wrapper whose native binary is SIGKILLed on launch; re-checked against 7.8.40 (2026-12-07)
 - **Install:** npm install -g @kilocode/cli | curl -fsSL https://kilo.ai/cli/install | bash | brew install Kilo-Org/tap/kilo
 - **Headless call:** `kilo run --format json`, prompt dashdash
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 7.8.40 (2026-12-07)**: source diff of v7.8.28..v7.8.40. Run flags, JSON events, the `KILO_*` flags (core/src/flag/flag.ts, identical), the `KILO_PERMISSION` merge order and the retry and limit text are unchanged; session errors now print a Kilo sign-in hint on stderr (run.ts:291, 919). Known gap, already in 7.8.28: the legacy loader reads `.kilocode/mcp.json` and `.kilo/mcp.json` from the workspace even with `KILO_DISABLE_PROJECT_CONFIG=1` (kilocode/mcp-migrator.ts:176-181). `KILO_PERMISSION` with `"*": "deny"` blocks their tools, but whether `run` starts those stdio servers is unchecked.
 
 ## Kilo Code CLI (`kilo`)
 

@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** npm:@qoder-ai/qodercli 1.1.89 (closed, minified bundle bundle/qodercli.js read; opensrc found no repository) + docs https://download.qoder.com/qodercli/docs/en/llms.txt
 - **License:** Proprietary (Alibaba Qoder); package LICENSE file is Apache-2.0 text but no source is published
-- **Version checked:** 1.1.89
+- **Version checked:** 1.1.89; re-checked against 1.1.106 (2026-12-07)
 - **Install:** curl -fsSL https://qoder.com/install | bash | npm install -g @qoder-ai/qodercli
 - **Headless call:** `qodercli -p --output-format json`, prompt dashdash
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 1.1.106 (2026-12-07)**: diff of both decoded npm bundles. Flags (only the hidden `--devtools` was removed), permission modes, the result shape, the `.auth` store and the token order are unchanged. New login types `qoder-oauth` (`<root>/qoder_oauth_creds.json`) and `qwen-subscription` (`<root>/subscription_credentials.json`) live under the config root, so isolation holds; `qoder-oauth` reads its region and endpoints from unprefixed `QWEN_QODER_*` variables, which are no longer inherited. Credit and free-tier limit messages ("credits have been exhausted", "credits limit", "account limit has been reached", "free usage limit") now count as limits.
 
 **What it is.** Alibaba's **Qoder CLI** (`@qoder-ai/qodercli`, closed source, minified and string-obfuscated bundle `bundle/qodercli.js` 35 MB). It is a **Claude Code clone**: same flag names (`-p/--print`, `--output-format text|json|stream-json`, `--input-format stream-json`, `--include-partial-messages`, `--permission-mode`, `--allowed-tools`, `--disallowed-tools`, `--max-turns`, `--settings`, `--setting-sources`, `--mcp-config`, `--agents`, `--system-prompt`, `--append-system-prompt`, `-c/--continue`, `-r/--resume`, `--session-id`, `--fork-session`) and the same stream-json/result schema. Docs: https://docs.qoder.com/cli/run-in-scripts.md, https://docs.qoder.com/cli/cli-reference.md, https://docs.qoder.com/cli/settings-reference.md, https://docs.qoder.com/cli/authentication.md. Fixtures derived from the bundle's zod schema, not run.
 

@@ -4,12 +4,26 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** npm:@augmentcode/auggie (bundled JS; closed source)
 - **License:** Proprietary (SEE LICENSE IN LICENSE.md)
-- **Version checked:** 0.37.1
+- **Version checked:** 0.37.1; re-checked against 1.2.3 (2026-12-07), a rewrite
 - **Install:** npm install -g @augmentcode/auggie
-- **Headless call:** `auggie --print --quiet --output-format json`, prompt flag eq `--instruction=`
+- **Headless call:** `auggie -p --mode json`, prompt after `--` (1.x); 0.x was `auggie --print --quiet --output-format json` with `--instruction=`
 - **Runs tools without asking when headless:** yes, so it is opt-in
 
 ## Notes
+
+**Auggie 1.x (re-checked against 1.2.3 on 2026-12-07, from the npm bundle `package/auggie-v2.mjs`, cited by byte offset; nothing was run).** 1.x is a rewrite on the Pi coding agent (CHANGELOG). 0.x survives only as the npm dist-tag `v0-release`. The 0.x flags Hashi passed (`--quiet`, `--output-format`, `--instruction`, `--disable-process-tools`, `--no-update-terminal-title`) are gone: an unknown flag takes the next argument as its value (@7372076) and the run ends with "Unknown options: ..." and exit 1 (@7338855). So the spec now follows Pi:
+
+- **Call:** `-p --mode json`, the prompt as one argument after `--` (each argument after `--` is sent as a prompt of its own, @11392012).
+- **Output:** Pi's JSONL: a `session` header with `id`, then `message_end` with `message.content`, `message.usage.input`/`output`, `usage.cost.total` (@1909212, @1910016) and `message.errorMessage`. A model error still exits 0 in json mode.
+- **Resume:** `--session <id or prefix>` (@11429272); `-r/--resume` is now a picker.
+- **Tools:** built-ins are read, bash, edit, write, grep, find, ls, web-fetch and view-session, plus the network tool web-search. `--tools <list>` chooses the built-ins, and `--remove-tool` drops one (unknown names are ignored, @6987560). The spec pins `--tools read,grep,find,ls` and removes bash, edit, write, web-fetch and web-search.
+- **Workspace content:** `<cwd>/.augment/extensions` (arbitrary JavaScript, @6031285), project skills and prompt templates (@6408059) and project MCP servers from `.augment/settings.json` load with no trust check anywhere in the bundle. The spec pins `--no-extensions`, `--no-skills`, `--no-prompt-templates` and `--mcp-config {"mcpServers":{}}`: any non-empty list of `--mcp-config` values replaces the MCP servers of the global, project, local and managed settings (`zF`, `m1a`, `c1a` in the bundle), and an inline value starting with `{` is parsed as JSON.
+- **Env:** `AUGMENT_DISABLE_AUTO_UPDATE` still works (@9213915); the npm build fetches version metadata unless `PI_SKIP_VERSION_CHECK` is set (@10439839), which the spec sets. New `AUGMENT_CACHE_DIR` (and `AUGGIE_CODING_AGENT_DIR`) move `~/.augment`, `session.json` included (@2088313); both are removed from the inherited environment. `AUGMENT_SESSION_AUTH` is still accepted, and `scopes` is no longer required.
+- **Login:** top-level `auggie login` now errors with "Use `auggie auth login`" (@10744343); `auth login --headless` signs in and exits, `token print` still exists, and `account status` became `auth status`.
+- **Limits:** the 0.x "Rate limit reached." and "Rate limit exceeded" strings are gone. A 402 now reads "Your request could not be completed because of a billing or usage limit. ..." (@1920379), and retries match `/rate limit|too many requests/`.
+- **Unverified without a real run:** whether plugin or tenant MCP servers survive the `--mcp-config` override, and the exact text of a 429.
+
+The notes below describe 0.37.1.
 
 Source: npm `@augmentcode/auggie@0.37.1` ships a readable (minified) JS bundle, pkgs/_augmentcode_auggie/package/augment.mjs (single minified 13 MB bundle, cited by identifier); opensrc could not map it to a repo (closed source). Docs: https://docs.augmentcode.com/cli/v0/reference.md, /cli/v0/permissions.md, /cli/v0/automation/overview.md, /cli/v0/setup-auggie/authentication.md (0.x docs; the unversioned pages now describe the 1.x prerelease, e.g. `auggie auth login`, `--mode stream`). Not executed; fixtures derived from the serializer.
 
@@ -29,11 +43,29 @@ Source: npm `@augmentcode/auggie@0.37.1` ships a readable (minified) JS bundle, 
 
 ## Success output (derived from source or docs, not recorded)
 
+1.x (Pi JSONL, abridged):
+
+```
+{"type":"session","version":3,"id":"019a8f3c-5b2e-7d41-9c3a-2f6e8b1d4a70","cwd":"/tmp/hashi-ws-1"}
+{"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"`add` returns the sum of its two arguments."}],"usage":{"input":1200,"output":14,"cost":{"total":0.0042}}}}
+{"type":"agent_end"}
+```
+
+0.37.1:
+
 ```
 {"type":"result","result":"`add` returns the sum of its two arguments.","is_error":false,"subtype":"success","session_id":"5d0c7f3e-2a91-4b6e-9f12-7c3e8a4b1d20","num_turns":1,"request_id":"0f6a2b9c-3e4d-4c1a-8b7e-2d9f5a6c3b10"}
 ```
 
 ## Error output
+
+1.x:
+
+```
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"Your request could not be completed because of a billing or usage limit. Please check your plan and billing settings, then retry."}}
+```
+
+0.37.1:
 
 ```
 {"type":"result","result":"","is_error":true,"subtype":"error_during_execution","session_id":"5d0c7f3e-2a91-4b6e-9f12-7c3e8a4b1d20","num_turns":0}

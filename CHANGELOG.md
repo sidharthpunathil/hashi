@@ -4,6 +4,28 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Security
+
+Re-checking every agent against its latest release found new ways around Hashi's pins. Runs now close them:
+
+- opencode 2.4 reads `CLAUDE.md` wherever a project has no `AGENTS.md`, the owner's `~/.claude/CLAUDE.md` included, and loads Claude Code skills. Runs set `OPENCODE_DISABLE_CLAUDE_CODE=1`.
+- Crush can be switched to client/server mode by any config it loads, the workspace's included, and then attaches to one server shared by the whole OS user. Runs pin `CRUSH_CLIENT_SERVER=0`.
+- Prime Agent 0.10.4 sends print runs to a running daemon, one per OS user, which uses its own agent folder and so its own login. Runs point `PRIME_AGENT_DAEMON_SOCKET` at a path that does not exist and stay in process.
+- Jcode 1.x: `--serverless`, `--serverless-url` and `--serverless-host` upload the environment's API keys and Claude and Codex logins to a gateway, so they are stripped. Its Antigravity route uses the host's own `agy` login and approvals, so runs turn it off.
+- Flags that override Hashi's pins are stripped from extra arguments: Vibe `--approval-policy`, OpenClaw `--config-override`, Pi `--agent-dir`, Kimi `--worktree` and `--worktree-base`, Copilot `--extension-preload` and `--extension-sdk-path`, Cursor `--auto-review`, Droid `--workstream`, Prime `--daemon-socket` and `--mode`, CodeBuddy `--cron-run-task` and Command Code `--plugin-dir`.
+- More credential variables from the owner's environment are kept out of account runs: Cursor's `CURSOR_*` and `GROK_BUILD_*` names (the CLI now reads `GROK_BUILD_API_KEY` before `CURSOR_API_KEY`), Codex's new workload identity markers, Crush `CRUSH_DATA_DIR`, `CRUSH_CLEAN`, `CRUSH_CLEAN_LOGINS` and `HYPER_API_KEY`, ZCode `ZCODE_CREDENTIALS_FILE`, CodeBuddy `CODEBUDDY_AUTH_FILE_PATH`, the Qoder `QWEN_QODER_*` endpoints, and the `QODER_SDK_*` names the Qoder CN build really reads.
+- Command Code runs set `COMMANDCODE_POWERSHELL_TOOL=0`: print mode allows confirmations, and its gate does not cover the PowerShell tool that is on by default on Windows.
+- OpenClaude runs pin `CLAUDE_CODE_UNATTENDED_RETRY=0` and `CLAUDE_CODE_RETRY_WATCHDOG=0`, which would otherwise retry a 429 for hours instead of reporting the limit.
+
+### Changed
+
+- Re-verified against 30 new agent releases: Claude Code 2.1.337, Codex 0.174.0, Gemini CLI 0.72.0, opencode 2.4.5, Qwen Code 0.29.5, Cursor CLI 2026.12.04, Copilot CLI 1.0.121, Goose 1.62.0, Amp 0.0.1796587248, Factory Droid 1.28.0, Kimi Code 2.9.0, Kilo Code CLI 7.8.40, Cline CLI 3.0.76, Crush 0.105.0, Pi 1.8.0, oh-my-pi 19.4.7, OpenClaude 0.38.0, CodeBuddy Code 2.189.0, Qoder CLI and Qoder CN 1.1.106, Auggie 1.2.3, Mistral Vibe 3.2.1, Hermes Agent 0.23.6, OpenClaw 2026.12.3, Jcode 1.4.0, MiMo Code 0.1.18, ZCode 4.0.0, Prime Agent 0.10.7, Autohand Code 0.9.14 and Command Code 1.95.0.
+- Auggie 1.x is a rewrite on the Pi coding agent, and the old flags made every run fail. Hashi now runs `auggie -p --mode json`, reads its JSONL events (with token counts and cost), resumes with `--session`, and turns off workspace extensions, skills, prompt templates and MCP servers. Auggie 0.x is no longer supported.
+- Goose 1.60 removed chat mode, so runs set `GOOSE_MODE=approve`, which older releases accept too. A headless tool call now ends the run unless the account's `permission.yaml` always allows that tool.
+- More limit messages are recognised: Claude Code's Fable, monthly spend, usage credit and pooled budget limits, opencode's `provider.chatgpt-workspace-limit`, and new or missed wording from Amp, Vibe, OpenClaw, oh-my-pi, CodeBuddy and Qoder.
+- Cline runs set `CLINE_TELEMETRY_DISABLED=1`. Pi runs no longer set `PI_TELEMETRY`, which Pi 1.7 removed.
+- Dependencies: rusqlite 0.43, nix 0.32, qrcode 0.15 and nine patch and minor updates; cargo-deny-action 2.1.4, upload-artifact 7.0.2 and download-artifact 8.0.2.
+
 ## [0.5.0] - 2026-12-07
 
 ### Changed

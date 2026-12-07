@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:NousResearch/hermes-agent
 - **License:** MIT
-- **Version checked:** main branch source (2026-11-16); installed copy broken (venv missing)
+- **Version checked:** main branch source (2026-11-16); installed copy broken (venv missing); re-checked against 0.23.6 (2026-12-07)
 - **Install:** curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
 - **Headless call:** `hermes chat --format stream-json`, prompt flag eq `--query=`
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 0.23.6 (2026-12-07)**: tag diff from v0.23.1. Chat flags (hermes_cli/_parser.py:239-322), stream-json (hermes_cli/stream_json.py, byte-identical), exit codes, `HERMES_HOME` and the limit patterns (agent/error_classifier.py:118-203) are unchanged. Modules moved (toolsets to tools/toolsets.py, approval to approval/gate.py), `HERMES_HOME` can no longer come from a `.env` (hermes_constants.py:935-946), and `approvals.single_query_mode` still defaults to `deny`.
 
 **Which project.** `NousResearch/hermes-agent` (MIT, Python, entry point `hermes = "hermes_cli.main:main"`, pyproject.toml:593-596). Source read at `~/.opensrc/repos/github.com/NousResearch/hermes-agent/main` (pyproject version is a `0.0.0` placeholder; main branch as fetched 2026-11-16). Paths below are relative to that checkout.
 

@@ -278,6 +278,11 @@ pub const fn credential_vars(agent: AgentKind) -> &'static [&'static str] {
             "OPENAI_IDENTITY_TOKEN_FILE",
             "OPENAI_WORKLOAD_IDENTITY_CONTEXT",
             "OPENAI_FEDERATION_RULE_ID",
+            // 0.17x: more markers that switch on workload identity.
+            "OPENAI_IDENTITY_TOKEN_SOURCE",
+            "OPENAI_SPIFFE_AUDIENCE",
+            "OPENAI_SPIFFE_ID",
+            "SPIFFE_ENDPOINT_SOCKET",
             "CODEX_AUTHAPI_BASE_URL",
             "CODEX_REFRESH_TOKEN_URL_OVERRIDE",
             "CODEX_APP_SERVER_MANAGED_CONFIG_PATH",
@@ -307,7 +312,22 @@ pub const fn credential_vars(agent: AgentKind) -> &'static [&'static str] {
             "GEMINI_CLI_IDE_*",
             "CLOUD_SHELL",
         ],
-        AgentKind::Cursor => &["CURSOR_API_KEY"],
+        // The CLI's own credential list (`credential-env.js` in the bundle);
+        // since 2026.12 it reads `GROK_BUILD_*` before `CURSOR_*`.
+        AgentKind::Cursor => &[
+            "CURSOR_API_KEY",
+            "CURSOR_API_KEY_FILE",
+            "CURSOR_AUTH_TOKEN",
+            "CURSOR_AUTH_TOKEN_FILE",
+            "CURSOR_SERVICE_ACCOUNT_KEY",
+            "CURSOR_TOKEN_COMMAND",
+            "CURSOR_REFRESH_TOKEN",
+            "GROK_BUILD_API_KEY",
+            "GROK_BUILD_API_KEY_FILE",
+            "GROK_BUILD_AUTH_TOKEN",
+            "GROK_BUILD_AUTH_TOKEN_FILE",
+            "GROK_BUILD_SERVICE_ACCOUNT_KEY",
+        ],
         // qwen-code: `core/src/models/constants.ts` `AUTH_ENV_MAPPINGS` and
         // the `envKey` of each provider in `core/src/providers/presets/`.
         AgentKind::Qwen => &[

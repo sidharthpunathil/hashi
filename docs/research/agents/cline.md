@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:cline/cline
 - **License:** Apache-2.0
-- **Version checked:** @cline/cli 3.0.74 (source only, not installed)
+- **Version checked:** @cline/cli 3.0.74 (source only, not installed); re-checked against 3.0.76 (2026-12-07)
 - **Install:** npm i -g cline
 - **Headless call:** `cline --json`, prompt dashdash
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 3.0.76 (2026-12-07)**: source diff of cli-v3.0.74..cli-v3.0.76. One-shot runs now default to yolo unless tool auto-approval resolves to false (apps/cli/src/utils/startup-settings.ts:11-52), so the pinned `--auto-approve false` is what keeps Hashi's runs in act mode with tools denied in a non-TTY. Output, `CLINE_DIR`, `CLINE_NO_AUTO_UPDATE` and the limit text are unchanged. New `CLINE_TELEMETRY_DISABLED` (or `DO_NOT_TRACK`) opts out of telemetry, and Hashi now sets it.
 
 Source: `~/.opensrc/repos/github.com/cline/cline/main/apps/cli` (`@cline/cli` 3.0.74), plus `sdk/packages/shared`. Not installed here; nothing was run, fixtures are DERIVED from source. Complements docs/research/agent-clis.md section 11.
 

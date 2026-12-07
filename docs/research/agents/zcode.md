@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:zai-org/ZCode (main, repo 3.18.2; Agent CLI in apps/zcode-cli 0.17.1, entry packages/cli). npm `zcode-cli` 0.0.1 is an unrelated name-squat placeholder.
 - **License:** Apache-2.0
-- **Version checked:** 3.18.2 (apps/zcode-cli 0.17.1)
+- **Version checked:** 3.18.2 (apps/zcode-cli 0.17.1); re-checked against 4.0.0 (2026-12-07)
 - **Install:** Build the CLI distribution from source: pnpm bootstrap && pnpm build:zcode (installer install.sh puts the runtime in ~/.zcode/runtime and `zcode` in ~/.local/bin); the ZCode desktop app embeds the same CLI. No official public npm package.
 - **Headless call:** `zcode --output-format stream-json --no-color`, prompt flag eq `--prompt=`
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 4.0.0 (2026-12-07)**: source diff of v3.18.2..v4.0.0 (apps/zcode-cli 0.17.1 to 0.18.0). Headless flags only gained options, and the stream-json result line (packages/cli/src/prompt-command.ts:397-415), the stderr error and the limit text (failure-classifier.ts:201) are unchanged. Build mode still denies a tool that needs approval, with new wording. New `ZCODE_CREDENTIALS_FILE` (an absolute path replaces the credentials file, packages/shared/src/credential-security/credentialFile.ts:14-29) is no longer inherited. `-p` now waits without a time limit for background Agent, Bash and workflow work, since subagents run in the background by default (prompt-command.ts:357-368). Standalone Computer Use exists on macOS and Windows but its plugin is off unless enabled in `~/.zcode/cli/config.json`.
 
 **What it is.** Z.ai (Zhipu) **ZCode**, an AI coding workspace (desktop, web, TUI) open-sourced under Apache-2.0 at `github:zai-org/ZCode`; the Agent CLI/runtime is `apps/zcode-cli` (own TypeScript code, not a Claude Code or Gemini CLI fork; JSON is not Claude Code's result object). One `zcode` command: no args starts the TUI, a leading `--web` starts the web UI, everything else goes to the Agent CLI (README.en.md:88-111). There is no public prebuilt CLI download URL in the repo (the distribution installer reads a configured `ZCODE_DIST_BASE_URL`, `scripts/build-zcode.mjs:17,236`); the desktop app bundles it. npm `zcode-cli` 0.0.1 is a third-party placeholder that only prints help. Fixtures derived from source, not run.
 

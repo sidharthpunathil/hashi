@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** npm:@github/copilot (closed; native SEA binary @github/copilot-darwin-arm64@1.0.112, embedded copilot.tgz extracted and read: cli-main.js, cli-native.node help strings, schemas/session-events.schema.json, changelog.json)
 - **License:** Proprietary (GitHub Copilot CLI license, LICENSE.md in package)
-- **Version checked:** 1.0.112
+- **Version checked:** 1.0.112; re-checked against 1.0.121 (2026-12-07)
 - **Install:** npm install -g @github/copilot | brew install copilot-cli | winget install GitHub.Copilot | curl -fsSL https://gh.io/copilot-install | bash
 - **Headless call:** `copilot --output-format json`, prompt flag eq `--prompt=`
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 1.0.121 (2026-12-07)**: package extracted from the `@github/copilot-darwin-arm64` binary for both versions, nothing run. The pinned flags, the stdout event filter, the `result` line, the session event schema (`assistant.message` content, `session.error` message, `session.usage_record` tokens) and the limit strings are unchanged. New `--extension-preload` (1.0.120) loads a Node module into every extension process, so Hashi strips it with `--extension-sdk-path`. Since 1.0.119 hooks from the owner's installed plugins run in untrusted folders again; repository hooks still need folder trust. An empty final answer exits 1 (1.0.115) and SIGTERM exits 143 (1.0.121).
 
 ## How this was derived
 Nothing was executed. The npm package `@github/copilot` is only a loader; the real CLI is a Node SEA binary in `@github/copilot-darwin-arm64@1.0.112`. Its `__NODE_SEA_BLOB` section (Mach-O offset 93323264) holds a gzip tar `copilot.tgz` (the loader extracts it via `getRawAsset("copilot.tgz")`). I extracted it without running anything: `package/cli-main.js` (8.8 MB bundle), `package/prebuilds/darwin-arm64/cli-native.node` (Rust clap front end; all CLI flag help text lives here), `package/schemas/session-events.schema.json`, `package/changelog.json`. Fixtures are DERIVED from these, not recorded.

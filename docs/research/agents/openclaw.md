@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:openclaw/openclaw
 - **License:** MIT
-- **Version checked:** 2026.11.4
+- **Version checked:** 2026.11.4; re-checked against 2026.12.3 (2026-12-07)
 - **Install:** curl -fsSL https://openclaw.ai/install.sh | bash | npm install -g openclaw@latest --allow-scripts=openclaw
 - **Headless call:** `openclaw agent exec --json`, prompt dashdash
 - **Runs tools without asking when headless:** yes, so it is opt-in
 
 ## Notes
+
+**Re-check against 2026.12.3 (2026-12-07)**: tag diff from v2026.11.4. `agent exec` flags, the JSON envelope (agent-exec-result.ts, no diff), exit codes and `OPENCLAW_STATE_DIR` handling are unchanged. New `--config-override <json>` (src/cli/program/register.agent-turn.ts:113-118) deep-merges JSON over the config and exports its `env` block (src/commands/agent-exec-input.ts:148-187, agent-exec.ts:159-166), so Hashi strips it. Without `--timeout` an attempt may now run 48 hours (agent-exec.ts:184-187), so only Hashi's own timeout bounds a run. New billing copy says "spending limit" (src/agents/failover/billing-error-detail.ts:3-6); Hashi now also matches the older "can't accept more requests", "asking us to slow down" and "billing issue" copy (user-copy.ts:392-393, 707-712).
 
 **Project:** OpenClaw (`openclaw/openclaw`, MIT, npm `openclaw` 2026.11.4), the multi-channel personal assistant gateway formerly known as Clawdbot/Moltbot. It is not primarily a coding CLI, but it ships a purpose-built headless one-shot: `openclaw agent exec`. Not installed here; nothing was run. Everything below is from source at `~/.opensrc/repos/github.com/openclaw/openclaw/main`.
 

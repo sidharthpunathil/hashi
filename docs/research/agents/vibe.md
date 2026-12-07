@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:mistralai/mistral-vibe
 - **License:** Apache-2.0
-- **Version checked:** 3.1.2
+- **Version checked:** 3.1.2; re-checked against 3.2.1 (2026-12-07)
 - **Install:** curl -LsSf https://mistral.ai/vibe/install.sh | bash | uv tool install mistral-vibe
 - **Headless call:** `vibe --output streaming`, prompt flag eq `--prompt=`
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 3.2.1 (2026-12-07)**: tag diff from v3.1.2. The approval policy is now separate from the agent. `--agent ask` still selects the ask policy (vibe/core/agents/manager.py:110-112), and since 3.1.3 custom agents can no longer grant `permission = "always"`, but the new `--approval-policy` (vibe/cli-rust/src/cli.rs:133-141) overrides `--agent`, so Hashi strips it. An HTTP 402 is now the `usage_limit` code and reaches headless output as `Error: <provider sentence>` without the status (harness `_completion.py:1037-1041`, vibe/cli-rust/src/headless.rs:77); the provider's wording is not in the source, so Hashi adds the phrases from its test fixtures ("payment required", "exhausted your budget") plus "spending limit". Streaming entries, `VIBE_HOME`, `VIBE_TEST_DISABLE_KEYRING` and the fields Hashi reads are unchanged; the new `agent_result` entry has no `role` and is ignored. New `VIBE_TOKEN_STORE` only affects OIDC and MCP token storage and is no longer inherited.
 
 Read from `~/.opensrc/repos/github.com/mistralai/mistral-vibe/main` (pyproject 3.1.2, CHANGELOG 2026-11-10). Not executed; fixtures derived from source. **Architecture changed:** the `vibe` console script (`vibe/cli/launcher.py:43-74`) now execs a Rust client `vibe-rs` (clap, `vibe/cli-rust/src`), which spawns a Python `vibe-app-server` subprocess and talks JSON-RPC to it. On SIGKILL the app-server follows (immediately on Linux, within about a second on macOS: docs/programmatic-mode.md:84-88), which matters for Hashi's `kill_on_drop`.
 

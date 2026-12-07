@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:can1357/oh-my-pi
 - **License:** MIT
-- **Version checked:** 18.20.3 (@oh-my-pi/pi-coding-agent, main fetched 2026-11-16; not installed, not run)
+- **Version checked:** 18.20.3 (@oh-my-pi/pi-coding-agent, main fetched 2026-11-16; not installed, not run); re-checked against 19.4.7 (2026-12-07)
 - **Install:** curl -fsSL https://omp.sh/install | sh | brew install can1357/tap/omp | bun install -g @oh-my-pi/pi-coding-agent
 - **Headless call:** `omp -p --mode json`, prompt dashdash
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 19.4.7 (2026-12-07)**: source diff of can1357/oh-my-pi v18.20.3..v19.4.7; despite the major version nothing Hashi relies on changed. Flags (rewritten as tables, cli/flag-tables.ts), approval modes, the fail-closed headless approval (extensibility/extensions/wrapper.ts:569-590), the JSON events, usage pointers and exit codes are unchanged. Print mode now waits for its own background jobs by default (`async.printWake`, since 19.3.0), so runs can take longer. A `/skill:<name>` token anywhere in a `-p` prompt runs a skill unless `--no-skills`, which Hashi pins. User-level configs of other agents are no longer read. New limit wording ("budget exceeded", "usage quota has been exhausted", per-day caps) now counts as a limit (ai/src/error/rate-limit.ts:52-65, 426-427).
 
 **Confirmed:** `omp` is oh-my-pi by Stencil Labs (can1357), an MIT fork of badlogic/pi-mono (README.md:26, 571, 587), npm `@oh-my-pi/pi-coding-agent` 18.20.3 with bin `omp` (packages/coding-agent/src/../package.json:2, 12-27). Runs on Bun (cli.ts:1, refuses older Bun, cli.ts:48-53); release installs ship a compiled binary. Read from source only; not installed, nothing executed. Fixtures are DERIVED from source.
 

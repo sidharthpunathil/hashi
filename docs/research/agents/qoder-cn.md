@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** npm:@qodercn-ai/qoderclicn 1.1.89 (same bundle as npm:@qoder-ai/qodercli 1.1.89, built for the cn site; bundle read from the global package) + docs https://static.qoder.com.cn/qoder-cli-cn/docs/llms.txt
 - **License:** Proprietary (Alibaba Qoder); package LICENSE file is Apache-2.0 text but no source is published
-- **Version checked:** 1.1.89
+- **Version checked:** 1.1.89; re-checked against 1.1.106 (2026-12-07)
 - **Install:** curl -fsSL https://static.qoder.com.cn/qoder-cli-cn/install.sh | bash | npm install -g @qodercn-ai/qoderclicn
 - **Headless call:** `qoderclicn -p --output-format json`, prompt dashdash
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 1.1.106 (2026-12-07)**: the decoded CN bundle differs from the global one only in brand and site constants, so the Qoder CLI findings apply. Correction: the SDK auth variables keep the fixed `QODER_` prefix in the CN build (`QODER_SDK_ACCESS_TOKEN`, `QODER_SDK_AUTH_PAYLOAD_FILE`, `QODER_SDK_AUTH_CONFIG_DIR`), not `QODERCN_SDK_*`; Hashi now removes those too. `qoder-oauth` defaults to region cn and reads the unprefixed `QWEN_QODER_*` variables.
 
 **What it is.** **Qoder CLI CN**, the China-region build of Alibaba's Qoder CLI. It is the **same bundle** as `@qoder-ai/qodercli` with a build-time site constant switched to `cn`: the brand table in `bundle/qodercli.js` (offset ~1836) maps `cn` to `CLI_BRAND_CLI_BIN:"qoderclicn"`, `CLI_BRAND_ENV_PREFIX:"QODERCN_"`, user dir `.qoder-cn`, endpoints `gateway.qoder.com.cn` / `openapi.qoder.com.cn`, docs `docs.qoder.cn`, keychain service `qoderclicn-login` (offset ~32097617). The global build hard-codes `"cn"==(fUa="global")` (offset ~19838). npm `@qodercn-ai/qoderclicn` 1.1.89 ships bins `qoderclicn` (bundle) and `qodercn` (dispatcher); the native installer installs `qodercn` (https://docs.qoder.cn/cli/installation.md). Everything in the `qoder` spec applies, with the env prefix `QODERCN_` instead of `QODER_`; the CN tarball itself was not unpacked, so CN-specific details are inferred from the shared bundle (UNVERIFIED in detail). Accounts and PATs are separate from the global site.
 

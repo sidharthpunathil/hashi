@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:autohandai/code-cli
 - **License:** Apache-2.0
-- **Version checked:** 0.9.11
+- **Version checked:** 0.9.11; re-checked against 0.9.14 (2026-12-07)
 - **Install:** npm i -g autohand-cli | curl -fsSL https://autohand.ai/install.sh | bash | brew install autohandai/code/autohand-code
 - **Headless call:** `autohand --json local`, prompt flag eq `--prompt=`
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 0.9.14 (2026-12-07)**: source diff of v0.9.11..v0.9.14. `promptCallback.ts`, `commandOutput.ts`, `unattended.ts` and the root options are unchanged, and exit code 77 for unattended denials holds. The new startup update prompt never runs in command mode (src/startup/startupUpdate.ts:64-66), and the limit messages are unchanged.
 
 Autohand Code CLI (Autohand AI LLC), open source TypeScript/commander 15 CLI. Read at ~/.opensrc/repos/github.com/autohandai/code-cli/main (package.json version 0.9.11, same as npm `autohand-cli`). Not run here; fixtures derived from source.
 

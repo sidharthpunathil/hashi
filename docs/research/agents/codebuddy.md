@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** npm:@tencent-ai/codebuddy-code (closed source; npm tarball bundle + bundled docs, opensrc could not fetch: no repository URL)
 - **License:** Proprietary distribution; LICENSE.txt carries MIT text (Copyright 2023 Tencent Cloud), package.json says SEE LICENSE IN README.md; source not published
-- **Version checked:** 2.184.0
+- **Version checked:** 2.184.0; re-checked against 2.189.0 (2026-12-07)
 - **Install:** npm install -g @tencent-ai/codebuddy-code | brew install Tencent-CodeBuddy/tap/codebuddy-code | curl -fsSL https://www.codebuddy.cn/cli/install.sh | bash
 - **Headless call:** `codebuddy -p --output-format stream-json`, prompt dashdash
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 2.189.0 (2026-12-07)**: diff of both npm bundles. Flags, subcommands, the result message and the limit classifier are unchanged. New `CODEBUDDY_AUTH_FILE_PATH` moves the login `.info` file, so it is no longer inherited, and the hidden `--cron-run-task` (runs a stored scheduled task) is stripped. New quota code 14024 ("This model has reached its usage limit") and the billing messages already present in 2.184.0 ("exceeded your current quota", `insufficient_quota`, `billing_hard_limit_reached`, 余额不足, 已欠费) now count as limits. `CODEBUDDY_BASE_URL` is now documented as the product's own endpoint only.
 
 **What it is.** Tencent CodeBuddy Code (`@tencent-ai/codebuddy-code`), a closed-source Claude Code work-alike from Tencent Cloud. Bins `codebuddy`, `cbc`, `codebuddy-code` (package.json bin). The npm package has no repository URL, so `opensrc fetch` failed ("No repository URL found"); I read the tarball from `npm pack @tencent-ai/codebuddy-code@2.184.0` instead: minified bundle `dist/codebuddy.js` (single-line webpack modules, cited as line:byte offset) plus the English docs it ships under `dist/web-ui/docs/en%2Fcli%2F*.md` (same content as https://www.codebuddy.ai/docs/cli/). Nothing was run; fixtures are derived from source.
 

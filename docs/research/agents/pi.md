@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:badlogic/pi-mono
 - **License:** MIT
-- **Version checked:** 1.5.2 (@earendil-works/pi-coding-agent, main fetched 2026-11-16; not installed, not run)
+- **Version checked:** 1.5.2 (@earendil-works/pi-coding-agent, main fetched 2026-11-16; not installed, not run); re-checked against 1.8.0 (2026-12-07)
 - **Install:** npm install -g --ignore-scripts @earendil-works/pi-coding-agent | curl -fsSL https://pi.dev/install.sh | sh
 - **Headless call:** `pi -p --mode json`, prompt dashdash
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 1.8.0 (2026-12-07)**: source diff of badlogic/pi-mono v1.5.2..v1.8.0. Flags, JSON events (modes/json-event.ts, identical) and the account-limit list (ai/src/utils/retry.ts:7-35) are unchanged. New `--agent-dir <dir>` (1.7.0, cli/agent-dir-arg.ts:19-26) overrides `PI_CODING_AGENT_DIR`, which Hashi uses to isolate accounts, so it is stripped from extra arguments. Install telemetry and `PI_TELEMETRY` were removed in 1.7.0, so Hashi no longer sets it.
 
 Pi coding agent (Mario Zechner). The repo `badlogic/pi-mono` now publishes as `@earendil-works/pi-coding-agent` 1.5.2 (packages/coding-agent/src/../package.json:2-3, bin `pi`); the old npm name `@mariozechner/pi-coding-agent` stops at 0.73.1. Read from source only; not installed here, nothing executed. Both fixtures are DERIVED from source, not recorded.
 
