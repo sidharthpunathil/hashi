@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** npm:droid (docs repo github:Factory-AI/factory + embedded bundle of @factory/cli-darwin-arm64; CLI itself closed)
 - **License:** UNLICENSED (proprietary)
-- **Version checked:** 1.12.1
+- **Version checked:** 1.12.1; re-checked against 1.28.0 (2026-12-07)
 - **Install:** curl -fsSL https://app.factory.ai/cli | sh | npm i -g droid | irm https://app.factory.ai/cli/windows | iex
 - **Headless call:** `droid exec -o json`, prompt dashdash
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 1.28.0 (2026-12-07)**: diff of the strings of the `@factory/cli-darwin-arm64` binaries for both versions (nothing run) and of the droid exec docs, which are unchanged. Exec flags, the default autonomy (`low` without `--auto`), the `execute-cli` id, the environment variables and every limit string are unchanged, and there is still no top-level `login`. The `-o json` result gains `turn_assistant_message_count` and an optional `error_code` (`usage_limit`, `rate_limit`, `auth_error`, ...), which Hashi ignores. New hidden flags: `--workstream` (behind a feature flag; refuses to run without `--auto high` or `--skip-permissions-unsafe`), now stripped, and `--fusion`, a lead-model mode with no effect on permissions.
 
 Source: Factory docs repo `github:Factory-AI/factory` (opensrc fetched via npm `droid@1.12.1`, docs only, no CLI source) at `~/.opensrc/repos/github.com/Factory-AI/factory/1.12.1/docs/cli/droid-exec/overview.mdx`, plus the embedded JS bundle in the native binary `@factory/cli-darwin-arm64@1.12.1` (pkgs/_factory_cli-darwin-arm64_1.12.1/package/bin/droid (bun-compiled; embedded JS read with `strings`, offsets are line numbers in the `strings -n 8` dump)). Not executed; fixtures are derived from the bundle's serializers.
 

@@ -1,6 +1,6 @@
 //! Qwen Code backend: `qwen --output-format stream-json --prompt=<text>`.
 //!
-//! Verified against the Qwen Code 0.27.2 source (`github:QwenLM/qwen-code`);
+//! Verified against the Qwen Code 0.27.2 source, re-checked against 0.29.5 (`github:QwenLM/qwen-code`);
 //! see `docs/research/agent-clis.md` for the wider notes.
 //!
 //! - **Prompt form.** The prompt is one argv element, `--prompt=<text>`.

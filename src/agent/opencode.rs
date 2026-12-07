@@ -2,7 +2,7 @@
 //! JSONL events.
 //!
 //! Targets opencode V2 (`@opencode/cli`), as read from the 2.2.5 source and
-//! re-checked against 2.2.7.
+//! re-checked against 2.2.7 and 2.4.5.
 //! **Minimum version: 2.2.0**, the release that accepts `--standalone` after
 //! the subcommand and reports server connection failures as JSON. The 1.x
 //! builds (`opencode-ai`) have a different CLI and are not supported.
@@ -10,8 +10,10 @@
 //! Behaviour this module relies on, with the source it was checked against
 //! (paths under `packages/cli/src` unless noted):
 //!
-//! - `run/run.ts`: the project directory is `process.env.PWD ?? process.cwd()`,
-//!   so [`env`] points `PWD` at the workspace. Positional message parts are
+//! - `run/run.ts`: on 2.2 the project directory is
+//!   `process.env.PWD ?? process.cwd()`, so [`env`] points `PWD` at the
+//!   workspace; from 2.4 it is `process.cwd()`, which the runner already
+//!   sets to the workspace. Positional message parts are
 //!   joined with a space. Before 2.2.7 any part that contains a space was
 //!   first wrapped in literal double quotes, so [`build_args`] splits the
 //!   prompt on single spaces: the join rebuilds the original text exactly on
@@ -39,8 +41,9 @@ use super::{AgentConfig, AgentError, AgentOutput, Invocation, Usage};
 
 /// Extra environment for the child.
 ///
-/// - `PWD`: opencode takes its project directory from `PWD` before the real
-///   working directory, and Hashi's own `PWD` would otherwise leak through.
+/// - `PWD`: opencode 2.2 takes its project directory from `PWD` before the
+///   real working directory, and Hashi's own `PWD` would otherwise leak
+///   through. From 2.4 it reads the working directory only.
 /// - `OPENCODE_DISABLE_AUTOUPDATE`: no update check or self upgrade during an
 ///   unattended run (`services/updater.ts`).
 /// - `OPENCODE_DISABLE_PROJECT_CONFIG`: ignore `opencode.json` and `.opencode`
@@ -49,6 +52,10 @@ use super::{AgentConfig, AgentError, AgentOutput, Invocation, Usage};
 ///   writable by whoever holds the token, and a project config could
 ///   otherwise grant itself permissions or plugins. The owner's global config
 ///   still applies.
+/// - `OPENCODE_DISABLE_CLAUDE_CODE`: from 2.4 opencode reads `CLAUDE.md`
+///   wherever there is no `AGENTS.md`, the owner's `~/.claude/CLAUDE.md`
+///   included, plus Claude Code skills, and the project switch above does not
+///   cover them (`server-process.ts`, `core/src/instruction-discovery.ts`).
 #[must_use]
 pub fn env(workdir: &Path) -> Vec<(String, String)> {
     let dir = std::path::absolute(workdir).unwrap_or_else(|_| workdir.to_path_buf());
@@ -56,6 +63,7 @@ pub fn env(workdir: &Path) -> Vec<(String, String)> {
         ("PWD".to_owned(), dir.to_string_lossy().into_owned()),
         ("OPENCODE_DISABLE_AUTOUPDATE".to_owned(), "1".to_owned()),
         ("OPENCODE_DISABLE_PROJECT_CONFIG".to_owned(), "1".to_owned()),
+        ("OPENCODE_DISABLE_CLAUDE_CODE".to_owned(), "1".to_owned()),
         ("OPENCODE_CONFIG_CONTENT".to_owned(), PERMISSIONS.to_owned()),
     ]
 }
@@ -240,7 +248,7 @@ fn count(value: Option<&Value>) -> u64 {
 
 /// The typed `error.type` values opencode gives limit failures
 /// (`packages/core/src/session/to-session-error.ts`).
-const LIMIT_TYPES: [&str; 7] = [
+const LIMIT_TYPES: [&str; 8] = [
     "provider.rate-limit",
     "provider.quota",
     "provider.go-limit",
@@ -248,6 +256,7 @@ const LIMIT_TYPES: [&str; 7] = [
     "provider.model-budget-limit",
     "provider.free-limit",
     "provider.chatgpt-limit",
+    "provider.chatgpt-workspace-limit",
 ];
 
 /// An error event's message, with its type and wait kept when it is one of
@@ -447,6 +456,7 @@ mod tests {
         assert_eq!(get("PWD"), Some(expected.to_string_lossy().as_ref()));
         assert_eq!(get("OPENCODE_DISABLE_AUTOUPDATE"), Some("1"));
         assert_eq!(get("OPENCODE_DISABLE_PROJECT_CONFIG"), Some("1"));
+        assert_eq!(get("OPENCODE_DISABLE_CLAUDE_CODE"), Some("1"));
     }
 
     #[test]

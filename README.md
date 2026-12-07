@@ -38,7 +38,7 @@ hashi account usage --refresh      # how much of each plan is left
 
 ## Status
 
-Early and actively developed: v0.5.0, released December 2026. CI builds and tests every commit on Linux, macOS and Windows; Windows has seen the least real use. The HTTP API may still change before 1.0, and every change is in the [changelog](CHANGELOG.md).
+Early and actively developed: v0.5.1, released December 2026. CI builds and tests every commit on Linux, macOS and Windows; Windows has seen the least real use. The HTTP API may still change before 1.0, and every change is in the [changelog](CHANGELOG.md).
 
 ## Install
 
@@ -54,7 +54,7 @@ curl -fsSL https://raw.githubusercontent.com/sidharthpunathil/hashi/main/install
 irm https://raw.githubusercontent.com/sidharthpunathil/hashi/main/install.ps1 | iex
 ```
 
-The script downloads the build for your platform, checks its SHA-256 checksum, installs it without admin rights (to `~/.local/bin`, or `%LOCALAPPDATA%\Programs\hashi\bin` on Windows, added to your PATH) and runs `hashi doctor` to show which agents it found. Pin a release with `HASHI_VERSION=v0.5.0` ([installer options](docs/configuration.md#installer-options)).
+The script downloads the build for your platform, checks its SHA-256 checksum, installs it without admin rights (to `~/.local/bin`, or `%LOCALAPPDATA%\Programs\hashi\bin` on Windows, added to your PATH) and runs `hashi doctor` to show which agents it found. Pin a release with `HASHI_VERSION=v0.5.1` ([installer options](docs/configuration.md#installer-options)).
 
 The checksum proves the download arrived intact, not who built it. Every release archive also has a GitHub build attestation tying it to this repository's release workflow. Check one with the [GitHub CLI](https://cli.github.com):
 
@@ -249,47 +249,47 @@ Hashi drives whichever of these you have installed and signed in to. Each runs h
 
 | Agent | `agent` value | Headless defaults Hashi uses | Reports | Verified with |
 |---|---|---|---|---|
-| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | `claude` | print mode, 10-turn limit, user settings only, no MCP servers, `WebFetch` denied unless you set a permission mode | tokens and cost | 2.1.322 (2026-11-11) |
-| [Codex](https://github.com/openai/codex) | `codex` | `exec` with a read-only sandbox (your global MCP servers still load) | tokens | 0.166.0 (2026-11-06) |
-| [Gemini CLI](https://github.com/google-gemini/gemini-cli) | `gemini` | `--approval-mode default`, so tools that need approval are denied; no MCP servers | tokens | 0.67.0 (2026-11-06) |
-| [opencode](https://opencode.ai) 2.2+ | `opencode` | every tool denied except read, glob, grep, list and lsp; `.env` files unreadable; project config ignored | tokens and cost | 2.2.7 (2026-11-11) |
-| [Qwen Code](https://github.com/QwenLM/qwen-code) | `qwen` | `--approval-mode default`, so shell and edits are denied; no MCP servers | tokens | 0.27.2 (2026-11-11) |
-| [Cursor CLI](https://docs.cursor.com/en/cli/overview) | `cursor` | print mode with the sandbox on, never `--force`, so changes are proposed and not applied | text only | 2026.11.05-86047df (2026-11-06) |
-| [Copilot CLI](https://github.com/features/copilot/cli) | `copilot` | `--output-format json`, pins `--no-ask-user`, `--no-auto-update`, `--disable-builtin-mcps` and more; agent flags that approve tools are stripped. | tokens | 1.0.112 (2026-11-16) |
+| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | `claude` | print mode, 10-turn limit, user settings only, no MCP servers, `WebFetch` denied unless you set a permission mode | tokens and cost | 2.1.337 (2026-12-07) |
+| [Codex](https://github.com/openai/codex) | `codex` | `exec` with a read-only sandbox (your global MCP servers still load) | tokens | 0.174.0 (2026-12-07) |
+| [Gemini CLI](https://github.com/google-gemini/gemini-cli) | `gemini` | `--approval-mode default`, so tools that need approval are denied; no MCP servers | tokens | 0.72.0 (2026-12-07) |
+| [opencode](https://opencode.ai) 2.2+ | `opencode` | every tool denied except read, glob, grep, list and lsp; `.env` files unreadable; project config ignored | tokens and cost | 2.4.5 (2026-12-07) |
+| [Qwen Code](https://github.com/QwenLM/qwen-code) | `qwen` | `--approval-mode default`, so shell and edits are denied; no MCP servers | tokens | 0.29.5 (2026-12-07) |
+| [Cursor CLI](https://docs.cursor.com/en/cli/overview) | `cursor` | print mode with the sandbox on, never `--force`, so changes are proposed and not applied | text only | 2026.12.04-3564be9 (2026-12-07) |
+| [Copilot CLI](https://github.com/features/copilot/cli) | `copilot` | `--output-format json`, pins `--no-ask-user`, `--no-auto-update`, `--disable-builtin-mcps` and more; agent flags that approve tools are stripped. | tokens | 1.0.121 (2026-12-07) |
 | [Grok Build](https://x.ai) | `grok` | `--output-format json`, pins `--permission-mode`, `--tools`, `--disable-web-search` and more; agent flags that approve tools are stripped. | text only | 0.2.20 (2026-11-16) |
 | [Antigravity](https://antigravity.google) | `antigravity` | `--output-format json`, pins `--settings={"agentMode":""}`, `--disable-slash-commands`; agent flags that approve tools are stripped. | text only | 1.5.9 (2026-11-16) |
-| [Goose](https://github.com/block/goose) | `goose` | `run -q --output-format stream-json`, pins `--no-profile`; agent flags that approve tools are stripped. | tokens and cost | 1.58.0 (2026-11-16) |
-| [Amp](https://ampcode.com) | `amp` | `--stream-json`, pins `--no-ide`, `--no-notifications`, `--no-remote-control-terminal`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents amp`): it can run shell or write tools without asking. | text only | 0.0.1794816357 (2026-11-16) |
-| [Factory Droid](https://factory.ai) | `droid` | `exec -o json`, pins `--remove-tools`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents droid`): it expands `/command` anywhere in a prompt, which runs your custom commands and skills. | tokens | 1.12.1 (2026-11-16) |
-| [Kimi Code](https://github.com/MoonshotAI/kimi-code) | `kimi` | `--output-format stream-json`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents kimi`): it can run shell or write tools without asking. | text only | 2.6.2 (2026-11-16) |
-| [Kilo Code CLI](https://github.com/Kilo-Org/kilocode) | `kilo` | `run --format json`; agent flags that approve tools are stripped. | tokens and cost | 7.8.28 (2026-11-16) |
-| [Cline CLI](https://github.com/cline/cline) | `cline` | `--json`, pins `--auto-approve`; agent flags that approve tools are stripped. | tokens and cost | 3.0.74 (2026-11-16) |
-| [Crush](https://github.com/charmbracelet/crush) | `crush` | `run -q`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents crush`): it can run shell or write tools without asking. | text only | 0.100.0 (2026-11-16) |
+| [Goose](https://github.com/block/goose) | `goose` | `run -q --output-format stream-json`, pins `--no-profile`; agent flags that approve tools are stripped. | tokens and cost | 1.62.0 (2026-12-07) |
+| [Amp](https://ampcode.com) | `amp` | `--stream-json`, pins `--no-ide`, `--no-notifications`, `--no-remote-control-terminal`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents amp`): it can run shell or write tools without asking. | text only | 0.0.1796587248-g270894 (2026-12-07) |
+| [Factory Droid](https://factory.ai) | `droid` | `exec -o json`, pins `--remove-tools`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents droid`): it expands `/command` anywhere in a prompt, which runs your custom commands and skills. | tokens | 1.28.0 (2026-12-07) |
+| [Kimi Code](https://github.com/MoonshotAI/kimi-code) | `kimi` | `--output-format stream-json`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents kimi`): it can run shell or write tools without asking. | text only | 2.9.0 (2026-12-07) |
+| [Kilo Code CLI](https://github.com/Kilo-Org/kilocode) | `kilo` | `run --format json`; agent flags that approve tools are stripped. | tokens and cost | 7.8.40 (2026-12-07) |
+| [Cline CLI](https://github.com/cline/cline) | `cline` | `--json`, pins `--auto-approve`; agent flags that approve tools are stripped. | tokens and cost | 3.0.76 (2026-12-07) |
+| [Crush](https://github.com/charmbracelet/crush) | `crush` | `run -q`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents crush`): it can run shell or write tools without asking. | text only | 0.105.0 (2026-12-07) |
 | [Aider](https://github.com/Aider-AI/aider) | `aider` | `one-shot`, pins `--chat-mode`, `--yes-always`, `--no-git` and more; agent flags that approve tools are stripped. | text only | 0.86.3 (2026-11-16) |
 | [Continue CLI](https://github.com/continuedev/continue) | `continue` | `-p`, pins `--exclude`; agent flags that approve tools are stripped. | text only | 1.5.47 (2026-11-16) |
-| [Pi](https://github.com/badlogic/pi-mono) | `pi` | `-p --mode json`, pins `--tools`, `--no-extensions`, `--no-mcp` and more; agent flags that approve tools are stripped. | tokens and cost | 1.5.2 (2026-11-16) |
-| [oh-my-pi](https://github.com/can1357/oh-my-pi) | `omp` | `-p --mode json`, pins `--approval-mode`, `--no-extensions`, `--no-skills` and more; agent flags that approve tools are stripped. | tokens and cost | 18.20.3 (2026-11-16) |
-| [OpenClaude](https://github.com/Gitlawb/openclaude) | `openclaude` | `-p --output-format json`, pins `--setting-sources`, `--strict-mcp-config`, `--disallowedTools`; agent flags that approve tools are stripped. | tokens and cost | 0.36.0 (2026-11-16) |
-| [CodeBuddy Code](https://www.codebuddy.ai) | `codebuddy` | `-p --output-format stream-json`, pins `--permission-mode`; agent flags that approve tools are stripped. | tokens | 2.184.0 (2026-11-16) |
-| [Qoder CLI](https://qoder.com) | `qoder` | `-p --output-format json`; agent flags that approve tools are stripped. | tokens | 1.1.89 (2026-11-16) |
-| [Qoder CN](https://qoder.com) | `qoder-cn` | `-p --output-format json`; agent flags that approve tools are stripped. | tokens | 1.1.89 (2026-11-16) |
+| [Pi](https://github.com/badlogic/pi-mono) | `pi` | `-p --mode json`, pins `--tools`, `--no-extensions`, `--no-mcp` and more; agent flags that approve tools are stripped. | tokens and cost | 1.8.0 (2026-12-07) |
+| [oh-my-pi](https://github.com/can1357/oh-my-pi) | `omp` | `-p --mode json`, pins `--approval-mode`, `--no-extensions`, `--no-skills` and more; agent flags that approve tools are stripped. | tokens and cost | 19.4.7 (2026-12-07) |
+| [OpenClaude](https://github.com/Gitlawb/openclaude) | `openclaude` | `-p --output-format json`, pins `--setting-sources`, `--strict-mcp-config`, `--disallowedTools`; agent flags that approve tools are stripped. | tokens and cost | 0.38.0 (2026-12-07) |
+| [CodeBuddy Code](https://www.codebuddy.ai) | `codebuddy` | `-p --output-format stream-json`, pins `--permission-mode`; agent flags that approve tools are stripped. | tokens | 2.189.0 (2026-12-07) |
+| [Qoder CLI](https://qoder.com) | `qoder` | `-p --output-format json`; agent flags that approve tools are stripped. | tokens | 1.1.106 (2026-12-07) |
+| [Qoder CN](https://qoder.com) | `qoder-cn` | `-p --output-format json`; agent flags that approve tools are stripped. | tokens | 1.1.106 (2026-12-07) |
 | [Kiro CLI](https://kiro.dev) | `kiro` | `chat --no-interactive`, pins `--wrap`; agent flags that approve tools are stripped. | text only | 3.3.0 (2026-11-16) |
-| [Auggie](https://www.augmentcode.com) | `auggie` | `--print --quiet --output-format json`, pins `--disable-process-tools`, `--remove-tool`, `--remove-tool` and more; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents auggie`): it can run shell or write tools without asking. | tokens | 0.37.1 (2026-11-16) |
+| [Auggie](https://www.augmentcode.com) | `auggie` | `-p --mode json` (1.x), pins `--tools`, `--no-extensions`, an empty `--mcp-config` and more; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents auggie`): it can run shell or write tools without asking. | tokens and cost | 1.2.3 (2026-12-07) |
 | [Devin CLI](https://devin.ai) | `devin` | `one-shot`, pins `--permission-mode`, `--respect-workspace-trust`, `--verbosity`; agent flags that approve tools are stripped. | text only | 3000.12.57 (2026-11-16) |
 | [Rovo Dev](https://www.atlassian.com/software/rovo-dev) | `rovodev` | `rovodev run`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents rovodev`): it can run shell or write tools without asking. | text only | 1.3.40 (2026-11-16) |
-| [Mistral Vibe](https://github.com/mistralai/mistral-vibe) | `vibe` | `--output streaming`, pins `--agent`; agent flags that approve tools are stripped. | text only | 3.1.2 (2026-11-16) |
-| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | `hermes` | `chat --format stream-json`, pins `--toolsets=todo`, `--ignore-rules`, `--source=tool`; agent flags that approve tools are stripped. | tokens | 0.23.1 (2026-11-16) |
-| [OpenClaw](https://github.com/openclaw/openclaw) | `openclaw` | `agent exec --json`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents openclaw`): it can run shell or write tools without asking. | text only | 2026.11.4 (2026-11-16) |
-| [Jcode](https://github.com/1jehuang/jcode) | `jcode` | `run --ndjson`, pins `--no-update`, `--quiet`, `--tools=read,ls,agentgrep`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents jcode`): it can run shell or write tools without asking. | tokens | 0.99.1 (2026-11-16) |
-| [MiMo Code](https://github.com/XiaomiMiMo/MiMo-Code) | `mimo` | `run --format json`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents mimo`): it can run shell or write tools without asking. | tokens and cost | 0.1.17 (2026-11-16) |
+| [Mistral Vibe](https://github.com/mistralai/mistral-vibe) | `vibe` | `--output streaming`, pins `--agent`; agent flags that approve tools are stripped. | text only | 3.2.1 (2026-12-07) |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | `hermes` | `chat --format stream-json`, pins `--toolsets=todo`, `--ignore-rules`, `--source=tool`; agent flags that approve tools are stripped. | tokens | 0.23.6 (2026-12-07) |
+| [OpenClaw](https://github.com/openclaw/openclaw) | `openclaw` | `agent exec --json`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents openclaw`): it can run shell or write tools without asking. | text only | 2026.12.3 (2026-12-07) |
+| [Jcode](https://github.com/1jehuang/jcode) | `jcode` | `run --ndjson`, pins `--no-update`, `--quiet`, `--tools=read,ls,agentgrep`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents jcode`): it can run shell or write tools without asking. | tokens | 1.4.0 (2026-12-07) |
+| [MiMo Code](https://github.com/XiaomiMiMo/MiMo-Code) | `mimo` | `run --format json`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents mimo`): it can run shell or write tools without asking. | tokens and cost | 0.1.18 (2026-12-07) |
 | [Ante](https://github.com/AntigmaLabs/ante) | `ante` | `--output-format json`, pins `--permission-mode`, `--disable-auto-memory`; agent flags that approve tools are stripped. | tokens | 0.3.5 (2026-11-16) |
 | [TRAE CLI](https://www.trae.ai) | `trae` | `-p --output-format stream-json`; agent flags that approve tools are stripped. | text only | 0.121.3 (2026-11-16) |
 | [Muse Code](https://ai.meta.com) | `muse` | `exec --json`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents muse`): it can run shell or write tools without asking. | tokens | 1.4.20 (2026-11-16) |
 | [DeepSeek](https://github.com/deepseek-ai/deepseek-harness) | `deepseek` | `headless --json`, pins `--approval-policy`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents deepseek`): it can run shell or write tools without asking. | text only | 0.2.2 (2026-11-16) |
-| [ZCode](https://github.com/zai-org/ZCode) | `zcode` | `--output-format stream-json --no-color`, pins `--mode`; agent flags that approve tools are stripped. | text only | 3.18.2 (2026-11-16) |
-| [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent) | `prime` | `--mode json`, pins `--no-skills`, `--no-prompt-templates`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents prime`): it can run shell or write tools without asking. | tokens and cost | 0.10.3 (2026-11-16) |
-| [Autohand Code](https://github.com/autohandai/code-cli) | `autohand` | `--json local`, pins `--no-daemon`; agent flags that approve tools are stripped. | text only | 0.9.11 (2026-11-16) |
-| [Command Code](https://commandcode.ai) | `command-code` | `--output-format json`, pins `--no-auto-update`, `--skip-onboarding`; agent flags that approve tools are stripped. | text only | 1.89.1 (2026-11-16) |
+| [ZCode](https://github.com/zai-org/ZCode) | `zcode` | `--output-format stream-json --no-color`, pins `--mode`; agent flags that approve tools are stripped. | text only | 4.0.0 (2026-12-07) |
+| [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent) | `prime` | `--mode json`, pins `--no-skills`, `--no-prompt-templates`; agent flags that approve tools are stripped. **Opt-in** (`--enable-agents prime`): it can run shell or write tools without asking. | tokens and cost | 0.10.7 (2026-12-07) |
+| [Autohand Code](https://github.com/autohandai/code-cli) | `autohand` | `--json local`, pins `--no-daemon`; agent flags that approve tools are stripped. | text only | 0.9.14 (2026-12-07) |
+| [Command Code](https://commandcode.ai) | `command-code` | `--output-format json`, pins `--no-auto-update`, `--skip-onboarding`; agent flags that approve tools are stripped. | text only | 1.95.0 (2026-12-07) |
 
 "Verified with" is the upstream release whose headless flags, environment variables, account isolation and limit messages were last checked, recorded in [`verified-versions.json`](docs/research/verified-versions.json). A newer release usually works; `hashi doctor` says when yours is newer, and a weekly check opens an issue for each new release.
 

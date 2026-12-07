@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:PrimeIntellect-ai/prime-agent
 - **License:** MIT
-- **Version checked:** 0.10.3
+- **Version checked:** 0.10.3; re-checked against 0.10.7 (2026-12-07)
 - **Install:** curl -fsSL https://app.primeintellect.ai/prime-agent/install.sh | sh (Windows: irm https://app.primeintellect.ai/prime-agent/install.ps1 | iex)
 - **Headless call:** `prime-agent --mode json`, prompt dashdash
 - **Runs tools without asking when headless:** yes, so it is opt-in
 
 ## Notes
+
+**Re-check against 0.10.7 (2026-12-07)**: source diff of v0.10.3..v0.10.7. Since 0.10.4 print and JSON runs go through a running daemon when one answers (crates/pa-cli/src/print_runtime.rs:482-498). Its socket is per OS user, `$TMPDIR/prime-agent-<uid>/daemon.sock` (crates/pa-daemon/src/platform/paths.rs:11-49), and the worker runs with the daemon's own `PRIME_AGENT_CODING_AGENT_DIR` and boot environment (pa-daemon/src/descriptor.rs:94-97, supervisor/supervision.rs:63-73), so a daemon started by the owner's TUI would serve every account. Hashi points `PRIME_AGENT_DAEMON_SOCKET` at a path that does not exist, which keeps the run in process, and strips `--daemon-socket` and `--mode` from extra arguments. `--models` was removed and `--mode a2a` added. Correction: `--no-skills` and `--no-prompt-templates` are parsed but ignored (pa-core/src/session_engine/engine.rs:371-372, also in 0.10.3), and `/skill:<name>` now expands anywhere in a message. Output and limit messages are unchanged; `agent_end` gains `aborted` on aborted runs.
 
 Prime Agent is Prime Intellect's open-source (MIT) terminal coding agent, an "RLM harness": the only model tool is a persistent IPython kernel (`python_repl`) through which the model edits files, runs shell commands and spawns subagents (`rlm.spawn`). Repo github:PrimeIntellect-ai/prime-agent (source read at ~/.opensrc/repos/github.com/PrimeIntellect-ai/prime-agent/main/, version 0.10.3, CHANGELOG 2026-11-11). Since 0.10.x it is a Rust rewrite (crates/pa-*) of an earlier TypeScript fork of the Pi coding agent (badlogic pi-mono); the JSON wire format keeps Pi's shape. Not on npm, crates.io, PyPI or Homebrew; installed with `curl -fsSL https://app.primeintellect.ai/prime-agent/install.sh | sh` (README.md:41-55), which also runs `prime-agent --prime-agent-bootstrap` to prepare the Python venv (pa-cli/src/lib.rs:106-109). Not installed here, nothing was run: fixtures are derived from source.
 

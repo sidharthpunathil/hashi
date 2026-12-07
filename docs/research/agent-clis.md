@@ -41,7 +41,7 @@ Also installed here: `claude` 2.1.318 and `codex` 0.166.0, the two existing back
 
 ## 1. opencode
 
-Source: `github:sst/opencode` (redirects to `anomalyco/opencode`), cached at `~/.opensrc/repos/github.com/sst/opencode/dev`. **Version warning:** the cached source is **opencode V2** (`@opencode/cli` 2.2.5, CHANGELOG 2026-10-30, re-checked against 2.2.7 on 2026-11-11, effect/cli parser, code in `packages/cli`). The legacy yargs `packages/opencode/src/cli/cmd/run.ts` is gone. The binary installed here is a 1.x build (`~/.opencode/package.json` pins `@opencode-ai/plugin` 1.4.5). Everything below is V2; the 1.x `--format json` schema is UNVERIFIED and may differ, so pin a V2 version before integrating.
+Source: `github:sst/opencode` (redirects to `anomalyco/opencode`), cached at `~/.opensrc/repos/github.com/sst/opencode/dev`. **Version warning:** the cached source is **opencode V2** (`@opencode/cli` 2.2.5, CHANGELOG 2026-10-30, re-checked against 2.2.7 on 2026-11-11 and 2.4.5 on 2026-12-07, effect/cli parser, code in `packages/cli`). The legacy yargs `packages/opencode/src/cli/cmd/run.ts` is gone. The binary installed here is a 1.x build (`~/.opencode/package.json` pins `@opencode-ai/plugin` 1.4.5). Everything below is V2; the 1.x `--format json` schema is UNVERIFIED and may differ, so pin a V2 version before integrating.
 
 - **Install:** `curl -fsSL https://opencode.ai/v2/install | bash` (to `$HOME/.opencode/bin`), `npm i -g @opencode/cli@latest`, or `brew install anomalyco/tap/opencode-v2` (README.md:50-55).
 - **Binary:** `opencode`.
@@ -55,7 +55,8 @@ Source: `github:sst/opencode` (redirects to `anomalyco/opencode`), cached at `~/
     ```
     A single argv element `fix the bug` reaches the model as `"fix the bug"` with literal quotes. Either split the prompt on single spaces into separate argv elements after `--` (the join rebuilds it exactly, though tabs and newlines inside a piece are kept and pieces containing no space are untouched), or accept the quotes.
   - Stdin is read when not a TTY and appended after the message (run.ts:81). `/dev/null` gives `""`, harmless.
-  - **cwd gotcha:** run.ts:78 resolves the project root as `process.env.PWD ?? process.cwd()`. Hashi inherits its own `PWD`, so opencode would operate in Hashi's directory. Set `PWD=<workspace>` (or remove `PWD`) for this backend.
+  - **cwd gotcha:** run.ts:78 resolves the project root as `process.env.PWD ?? process.cwd()`. Hashi inherits its own `PWD`, so opencode would operate in Hashi's directory. Set `PWD=<workspace>` (or remove `PWD`) for this backend. From 2.4 the root is `process.cwd()` alone (run.ts:63), so this only matters on 2.2.
+  - **2.4.5 re-check (2026-12-07):** same `run` flags and JSON events. New limit type `provider.chatgpt-workspace-limit` (core/src/session/to-session-error.ts:47-48). opencode now reads `CLAUDE.md` wherever there is no `AGENTS.md`, including the owner's `~/.claude/CLAUDE.md`, and Claude Code skills; `OPENCODE_DISABLE_PROJECT_CONFIG` does not cover these, so Hashi sets `OPENCODE_DISABLE_CLAUDE_CODE=1` (packages/cli/src/server-process.ts:129-138).
 - **Model:** `-m provider/model` (optionally `#variant`). packages/schema/src/model.ts:27-41 requires a `/`, else "Invalid model reference". Passes `is_safe_arg` unless the variant uses `#`.
 - **Resume:** `-s <id>`. If the id does not exist, a session is created with that id (session-target.ts:62-70, 106-110); ids must start with `ses`. So Hashi can pre-assign `ses_<random>` ids. `-c` resumes the newest session in the directory.
 - **Output (`--format json`):** JSONL, envelope `{"type", "timestamp" (ms), "sessionID", ...}` (noninteractive.ts:103-107).
@@ -108,7 +109,7 @@ Fixture `opencode_failure.jsonl` (the `error.type` value is illustrative; the sc
 
 ## 2. Gemini CLI
 
-Source: `github:google-gemini/gemini-cli`, cached at `~/.opensrc/repos/github.com/google-gemini/gemini-cli/main` (0.69.0-nightly).
+Source: `github:google-gemini/gemini-cli`, cached at `~/.opensrc/repos/github.com/google-gemini/gemini-cli/main` (0.69.0-nightly). Re-checked against 0.72.0 on 2026-12-07 (source diff from 0.67.0): flags, stream-json shape, environment variables and quota messages are unchanged. A new nested-shell guard (config.ts:587-616) allows a headless run only with a non-empty `--prompt`, which Hashi always passes, and a quota error with a retry delay over 30 seconds now surfaces at once (core/src/utils/retry.ts:529-531).
 
 - **Install:** `npm install -g @google/gemini-cli` (Node 20+) or `brew install gemini-cli` (README:48, 54).
 - **Binary:** `gemini`.
@@ -158,7 +159,7 @@ Fixture `gemini_failure.jsonl` (message text illustrative):
 
 ## 3. Qwen Code
 
-Source: `github:QwenLM/qwen-code` (v0.27.2), a Gemini CLI fork whose headless output copies Claude Code's `stream-json`.
+Source: `github:QwenLM/qwen-code` (v0.27.2, re-checked against v0.29.5 on 2026-12-07), a Gemini CLI fork whose headless output copies Claude Code's `stream-json`.
 
 - **Install:** `npm i -g @qwen-code/qwen-code@latest` (Node 22+), `brew install qwen-code`, or standalone sh/PowerShell scripts (README.md:34-62).
 - **Binary:** `qwen` (packages/cli/package.json:13-14).
@@ -199,6 +200,8 @@ Fixture `qwen_failure.jsonl`:
 ## 4. Cursor CLI
 
 Closed source. Everything here is from official docs (cursor.com/docs/cli/headless, /reference/parameters, /reference/output-format, /reference/permissions); nothing verified from source.
+
+Re-checked against 2026.12.04-3564be9 on 2026-12-07 by grepping the JS bundles of both installer builds (nothing was run; the changelog has no CLI entries in between): print flags, `--sandbox` choices and the result object are unchanged. The CLI now reads `GROK_BUILD_API_KEY` before `CURSOR_API_KEY` and accepts `CURSOR_TOKEN_COMMAND` and `CURSOR_REFRESH_TOKEN`; Hashi removes all of its credential variables (`CURSOR_*` and `GROK_BUILD_*`) for accounts. `--auto-review`, which lets a server classifier run tool calls, is now stripped like `--force`.
 
 - **Install:** `curl https://cursor.com/install -fsS | bash` (macOS, Linux, WSL); Windows: `irm 'https://cursor.com/install?win32=true' | iex`.
 - **Binary:** `agent` (legacy name `cursor-agent`). `AgentKind::binary_name` would need to try both.
@@ -255,7 +258,7 @@ Fixture `copilot_success.jsonl` (UNVERIFIED shape):
 
 ## 6. Goose
 
-Source: `github:block/goose` (now `aaif-goose/goose`). Line numbers are for tag v1.44.0, which is what is installed here (`goose --version` prints `1.44.0`); main (1.58.0) keeps the same JSON structs.
+Source: `github:block/goose` (now `aaif-goose/goose`). Line numbers are for tag v1.44.0, which is what is installed here (`goose --version` prints `1.44.0`); main (1.58.0) keeps the same JSON structs. Re-checked against 1.62.0 on 2026-12-07: chat mode was removed in 1.60.0 (PR #13571) and `GOOSE_MODE=chat` now parses as `approve` (crates/oi-kit-provider-types/src/goose_mode.rs:22-35), so Hashi sets `approve`; flags, stream-json, environment variables and limit strings are unchanged.
 
 - **Install:** `curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | CONFIGURE=false bash`, `brew install block-goose-cli`, or `download_cli.ps1` on Windows.
 - **Binary:** `goose`.
@@ -269,7 +272,7 @@ Source: `github:block/goose` (now `aaif-goose/goose`). Line numbers are for tag 
 - **Parser (stream-json):** concatenate `text` parts of assistant `message` events; first `error` event means `Reported`; usage from `complete` (cumulative, so Hashi needs the previous totals or must accept cumulative numbers).
 - **Usage/cost:** tokens and USD (when pricing is known).
 - **Auth:** env first (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, ...), then `~/.config/goose/config.yaml`, then keyring (config/base.rs:94-102, 186-193). Set `GOOSE_DISABLE_KEYRING=1` on servers. `GOOSE_PATH_ROOT` relocates config/data/state.
-- **Permissions:** `GOOSE_MODE=auto` (default) auto-allows tools headlessly; `approve`/`smart_approve` error with "Tool approval required in non-interactive mode" (exit 1); `chat` disables tools (mod.rs:1240-1303). No sandbox (`--container` runs extensions in a container). **Safe default:** `GOOSE_MODE=chat` for no tools, or `auto` with `--no-profile --with-builtin developer` and OS-level isolation. `--max-turns` defaults to 1000.
+- **Permissions:** `GOOSE_MODE=auto` (default) auto-allows tools headlessly; `approve`/`smart_approve` error with "Tool approval required in non-interactive mode" (exit 1); `chat` disables tools (mod.rs:1240-1303) up to 1.59. No sandbox (`--container` runs extensions in a container). **Safe default:** `GOOSE_MODE=chat` for no tools (1.59 and older; from 1.60 `approve`, where a tool call aborts the run unless `permission.yaml` always allows it), or `auto` with `--no-profile --with-builtin developer` and OS-level isolation. `--max-turns` defaults to 1000.
 - **Exit codes:** 0 (including mid-run provider failures), 1 on setup errors and approval errors.
 - **Git:** not required (UNVERIFIED). **Windows:** supported. **Telemetry:** opt-in; `GOOSE_TELEMETRY_OFF=1`.
 
@@ -368,7 +371,7 @@ Fixture `kimi_success.jsonl`:
 
 ## 11. Cline CLI (v3)
 
-Source: `github:cline/cline`, `apps/cli` (`@cline/cli` 3.0.74, TypeScript). The older `cline task new`, `--oneshot` and `-o` flags no longer exist.
+Source: `github:cline/cline`, `apps/cli` (`@cline/cli` 3.0.74, re-checked against 3.0.76 on 2026-12-07, TypeScript). The older `cline task new`, `--oneshot` and `-o` flags no longer exist.
 
 - **Install:** `npm i -g cline`. **Binary:** `cline`.
 - **Non-interactive:** positional `[prompt]` with `--json` (src/commands/program.ts:24-126). The prompt must be one argv element containing whitespace, otherwise "Unknown command or unquoted prompt" (main.ts:785-791); a one-word prompt needs a trailing space. `normalizeCliArgs` rewrites flag-like tokens anywhere in argv (utils/helpers.ts:509-552); `--` is UNVERIFIED.
@@ -400,6 +403,7 @@ Not recommended for now: **Crush** (no JSON, auto-approves everything, loads wor
 
 ## Verification notes
 
+- Re-checked on 2026-12-07: Claude Code 2.1.337 (strings of the native binaries for 2.1.322 and 2.1.337 plus the changelog; flags, the result and `rate_limit_event` schemas, `CLAUDE_CONFIG_DIR` and the limit strings are unchanged, stream-json now also prints `keep_alive` lines, which are skipped, and the Fable, monthly spend, usage credit and pooled group budget messages now count as limits) and Codex rust-v0.174.0 (source diff: exec flags and JSONL events unchanged; exec no longer forces `approval_policy=never` and no longer trusts the working directory under a writable sandbox; workload identity gained the `OPENAI_IDENTITY_TOKEN_SOURCE` and `OPENAI_SPIFFE_*` markers, which are now credential variables).
 - Read from source via `opensrc`: opencode, Gemini CLI, Qwen Code, Goose, Aider, Kimi CLI and Kimi Code, Cline. One opencode claim (the `formatMessage` quoting) was re-checked directly at `packages/cli/src/run/run.ts:179-182`.
 - From official docs only, not source: Cursor CLI, Copilot CLI, Amp, Factory Droid.
 - Nothing was executed except `--version`/`--help` on installed binaries: `goose` 1.44.0 (`goose run --help` lists `--output-format text|json|stream-json`, `--session-id`, `-n`, `--no-session`, `--max-turns`), `claude` 2.1.318, `codex` 0.166.0. `opencode --version` was killed with exit 137 before printing (ad-hoc signed 1.x binary), so its version is unknown.
@@ -442,7 +446,7 @@ Hashi 0.5 adds 35 agents through one table-driven backend instead of a module ea
 | [Qoder CLI](agents/qoder.md) | `qoder` | claude result | no | source |
 | [Qoder CN](agents/qoder-cn.md) | `qoder-cn` | claude result | no | source |
 | [Kiro CLI](agents/kiro.md) | `kiro` | text | no | docs |
-| [Auggie](agents/auggie.md) | `auggie` | claude result | yes | source |
+| [Auggie](agents/auggie.md) | `auggie` | jsonl (1.x) | yes | source |
 | [Devin CLI](agents/devin.md) | `devin` | text | no | docs |
 | [Rovo Dev](agents/rovodev.md) | `rovodev` | text | yes | docs |
 | [Mistral Vibe](agents/vibe.md) | `vibe` | jsonl | no | source |

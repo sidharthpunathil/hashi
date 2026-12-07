@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** npm:command-code
 - **License:** UNLICENSED (closed source; npm ships a minified bundle)
-- **Version checked:** 1.89.1
+- **Version checked:** 1.89.1; re-checked against 1.95.0 (2026-12-07)
 - **Install:** npm i -g command-code
 - **Headless call:** `command-code --output-format json`, prompt flag eq `--print=`
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 1.95.0 (2026-12-07)**: grep of both formatted npm bundles. Print output, exit codes, the auth file, the print gate set and the limit text are unchanged. Already true in 1.89.1: print mode auto-allows confirmations, and its gate does not cover the `powershell` tool, which is registered on Windows or with `COMMANDCODE_POWERSHELL_TOOL=1`; Hashi now sets it to 0. New Agent Plugins (skills and MCP servers) load from `~/.commandcode/plugins` and `~/.agents/plugins` unless `--no-plugins`; Hashi strips `--plugin-dir` but does not pin `--no-plugins`, which older releases reject. Project config is now withheld headless unless the folder is trusted.
 
 Command Code (commandcode.ai, by Langbase; npm `command-code` 1.89.1, `license: UNLICENSED`, no public repo; opensrc could not fetch it: "No repository URL found"). Read the published bundle instead: `npm pack command-code@1.89.1`, `dist/index.mjs` (Node >= 22 guard, then imports `dist/cli.mjs`), and `dist/cli.mjs` (3.4 MB minified, formatted with prettier 3.3.3 into 149,696 lines). Line numbers below are into that formatted file; function names survive minification. Not run here; fixtures derived from source (event payload values illustrative).
 

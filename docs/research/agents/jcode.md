@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:1jehuang/jcode
 - **License:** MIT
-- **Version checked:** 0.99.1 (source, master)
+- **Version checked:** 0.99.1 (source, master); re-checked against 1.4.0 (2026-12-07)
 - **Install:** curl -fsSL https://jcode.sh/install | bash
 - **Headless call:** `jcode run --ndjson`, prompt dashdash
 - **Runs tools without asking when headless:** yes, so it is opt-in
 
 ## Notes
+
+**Re-check against 1.4.0 (2026-12-07)**: tag diff from v0.99.1; 1.0.0 is a marketing release with no breaking CLI change. `run --ndjson`, the pinned flags, the NDJSON events, the env switches and the limit patterns are unchanged. New global `--serverless`, `--serverless-url` and `--serverless-host` (src/cli/args.rs:113-123) run before any subcommand and POST the environment's API keys and Claude and Codex OAuth tokens to a gateway the caller can choose (crates/jcode-app-core/src/serverless_client.rs:41-71, 197-230), so Hashi strips them. Antigravity now counts as available whenever `agy` is on PATH and runs `agy acp` with agy's own login and tool approvals, outside `JCODE_HOME` and Hashi's `--tools` pin (crates/jcode-base/src/auth/antigravity.rs:3-36, crates/jcode-provider-antigravity-runtime/src/transport.rs:25-90); an explicit `JCODE_ANTIGRAVITY_CLI` is authoritative even when invalid, so Hashi points it at a path that does not exist.
 
 Source: `github:1jehuang/jcode` (MIT, workspace version 0.99.1, Rust/clap), cached at `~/.opensrc/repos/github.com/1jehuang/jcode/master`. Not installed here, nothing was run; every fixture is derived from source.
 

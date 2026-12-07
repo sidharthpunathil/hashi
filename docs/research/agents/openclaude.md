@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:Gitlawb/openclaude
 - **License:** Claude Code derived (Anthropic proprietary) with contributor modifications under MIT
-- **Version checked:** 0.36.0
+- **Version checked:** 0.36.0; re-checked against 0.38.0 (2026-12-07)
 - **Install:** npm install -g @twigpine/openclaude@latest
 - **Headless call:** `openclaude -p --output-format json`, prompt dashdash
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 0.38.0 (2026-12-07)**: source diff of Gitlawb/openclaude v0.36.0..v0.38.0. The root flags (126, identical set), the result shape, `OPENCLAUDE_CONFIG_DIR`, provider selection and the limit texts are unchanged. 0.37.0 builds with `UNATTENDED_RETRY` on (scripts/build.ts:136): a truthy `CLAUDE_CODE_UNATTENDED_RETRY` or `CLAUDE_CODE_RETRY_WATCHDOG` retries a 429 or 529 up to 100 times, waiting up to 6 hours each (services/api/withRetry.ts:591-645), so Hashi pins both to 0. New provider key `STRAITLY_API_KEY` is no longer inherited.
 
 Source read: `github:Gitlawb/openclaude` (repo now branded Twigpine; package.json name `@twigpine/openclaude` 0.36.0, bin `openclaude`). It is a fork of the leaked Claude Code source (LICENSE: "derived from Anthropic's Claude Code CLI", Anthropic copyright retained, contributor changes MIT "where legally permissible"). Not installed here, nothing executed: every claim below is from source.
 

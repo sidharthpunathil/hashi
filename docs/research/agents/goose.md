@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:block/goose
 - **License:** Apache-2.0
-- **Version checked:** 1.44.0 (installed, run here); source read at main 1.58.0
+- **Version checked:** 1.44.0 (installed, run here); source read at main 1.58.0; re-checked against 1.62.0 (2026-12-07)
 - **Install:** curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | CONFIGURE=false bash | brew install block-goose-cli
 - **Headless call:** `goose run -q --output-format stream-json`, prompt flag eq `--text=`
 - **Runs tools without asking when headless:** no
 
 ## Notes
+
+**Re-check against 1.62.0 (2026-12-07, source diff from v1.58.0; the repo now redirects to aaif-goose/goose and the provider crates are renamed `oi-kit-*`)**: chat mode was removed in 1.60.0 (PR #13571). `GooseMode` is now Auto, Approve and SmartApprove, with `chat` kept only as a hidden alias for Approve (crates/oi-kit-provider-types/src/goose_mode.rs:22-35), so Hashi now sets `GOOSE_MODE=approve`. Tools, `load_skill` included, are advertised to the model again (crates/oi-kit-agent/src/skills/operation.rs:302-320). A tool call runs only when the account's `permission.yaml` marks it AlwaysAllow (crates/goose/src/permission/permission_inspector.rs:159-168); any other aborts the run with exit 1 and a stderr-only "Tool approval required in non-interactive mode", with no stream-json `error` or `complete` event (crates/goose-cli/src/session/mod.rs:1426-1438). Run flags, the stream-json shape (token counts widened to i64), `GOOSE_PATH_ROOT`, `GOOSE_DISABLE_KEYRING`, `GOOSE_TELEMETRY_OFF`, `GOOSE_SLASH_COMMANDS_ENABLED` and the limit strings are unchanged. The notes below describe 1.44.0 to 1.58.0.
 
 Source: `~/.opensrc/repos/github.com/block/goose/main` (Cargo.toml version 1.58.0). Installed binary is 1.44.0 (`goose --version`). The earlier write-up in docs/research/agent-clis.md section 6 covers 1.44.0; this file adds what changed on main.
 

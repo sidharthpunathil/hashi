@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:MoonshotAI/kimi-code
 - **License:** MIT
-- **Version checked:** 2.6.2
+- **Version checked:** 2.6.2; re-checked against 2.9.0 (2026-12-07)
 - **Install:** curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash | irm https://code.kimi.com/kimi-code/install.ps1 | iex | npm i -g @moonshot-ai/kimi-code
 - **Headless call:** `kimi --output-format stream-json`, prompt flag eq `--prompt=`
 - **Runs tools without asking when headless:** yes, so it is opt-in
 
 ## Notes
+
+**Re-check against 2.9.0 (2026-12-07)**: source diff of the `@moonshot-ai/kimi-code` tags 2.6.2..2.9.0. Headless flags, the stream-json shape (prompt-render.ts:122-371), the environment variables and the rate-limit patterns are unchanged (the patterns moved to packages/agent-core-v2/src/provider-catalog/errors.ts:353-361). Print mode still forces permission mode `auto`. New hidden `-w/--worktree [name]` and `--worktree-base <ref>` work with `-p`, run the session in a new git worktree and copy the `.worktreeinclude` files (v2/run-v2-print.ts:229-376), so the run leaves Hashi's workspace; both are now stripped. `-S` can resume a session from another directory when its project alias matches.
 
 Read from a fresh shallow clone of `MoonshotAI/kimi-code` at commit 334d798 (2026-11-16, `apps/kimi-code/package.json` 2.6.2, matches the npm tarball @moonshot-ai/kimi-code 2.6.2). The opensrc cache at `~/.opensrc/repos/github.com/MoonshotAI/kimi-code/main` is stale (2.5.0) and `opensrc fetch` did not refresh it. Paths below are relative to `apps/kimi-code/src/cli/` unless they start with `packages/`. Not executed; fixtures derived from source.
 

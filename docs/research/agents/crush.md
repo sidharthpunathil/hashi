@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:charmbracelet/crush
 - **License:** FSL-1.1-MIT
-- **Version checked:** v0.100.0 (installed, run here); source read at cached main
+- **Version checked:** v0.100.0 (installed, run here); source read at cached main; re-checked against v0.105.0 (2026-12-07)
 - **Install:** brew install charmbracelet/tap/crush | npm i -g @charmland/crush | go install github.com/charmbracelet/crush@latest
 - **Headless call:** `crush run -q`, prompt dashdash
 - **Runs tools without asking when headless:** yes, so it is opt-in
 
 ## Notes
+
+**Re-check against v0.105.0 (2026-12-07, source diff from v0.100.0)**: `run` flags, plain-text output, the `agent processing failed:` error and the session-wide auto-approve (app.go:461) are unchanged. New: `options.experimental.client_server` in any loaded config, the project's own included, turns on client/server mode (internal/config/experimental.go:13-25), and with `CRUSH_CLIENT_SERVER` unset `run` then attaches to a server on a socket shared by the whole OS user (internal/cmd/root.go:379-419, internal/server/server.go:100-113), bypassing the account's `CRUSH_GLOBAL_DATA`. Hashi now pins `CRUSH_CLIENT_SERVER=0`, which forces local mode. Also new: `CRUSH_DATA_DIR` (internal/config/load.go:244-247) and `--clean` with `CRUSH_CLEAN` and `CRUSH_CLEAN_LOGINS` (internal/config/clean_logins.go), which Hashi now removes from the inherited environment along with `HYPER_API_KEY`; Bash plugins in `.crush/plugins` (load.go:1290-1312) and shell-backed `custom_tools` (internal/agent/tools/custom.go:34-46) add to the existing project-config hazards. No new limit messages.
 
 Source: `~/.opensrc/repos/github.com/charmbracelet/crush/main`, paths under `internal/`. Installed: `crush version v0.100.0`. Hashi itself shipped a Crush backend in 0.4.0 and removed it in 0.4.1 (commit aa2a136; the deleted `src/agent/crush.rs` documents the hardening it needed). Nothing material changed for headless use since.
 

@@ -4,12 +4,14 @@ Research date: 2026-11-16. Read with `opensrc` where the source is public; other
 
 - **Source:** github:XiaomiMiMo/MiMo-Code (main, packages/cli 0.1.17) and npm:@mimo-ai/cli 0.1.17
 - **License:** MIT
-- **Version checked:** 0.1.17
+- **Version checked:** 0.1.17; re-checked against 0.1.18 (2026-12-07)
 - **Install:** curl -fsSL https://mimo.xiaomi.com/install | bash | powershell -ep Bypass -c "irm https://mimo.xiaomi.com/install.ps1 | iex" | npm i -g @mimo-ai/cli
 - **Headless call:** `mimo run --format json`, prompt dashdash
 - **Runs tools without asking when headless:** yes, so it is opt-in
 
 ## Notes
+
+**Re-check against 0.1.18 (2026-12-07)**: tag diff from v0.1.17. Run flags, JSON events (cli/cmd/run.ts:420-533), `--` handling, the `question` deny rule, `MIMOCODE_*` variables, `MIMOCODE_HOME` and the limit messages are unchanged. `auth.json` now keeps non-string metadata (auth/index.ts:65-108) and `MIMOCODE_AUTH_CONTENT` is trusted without decoding, which Hashi already strips. Media reads moved to new `read_image`, `read_audio` and `read_video` tools.
 
 **What it is.** Xiaomi's terminal coding agent, a fork of **opencode 1.x** (yargs CLI, `packages/cli`, root package.json still named `opencode`), rebranded `mimo` (`packages/cli/src/index.ts:79-80` `.parserConfiguration({"populate--": true}).scriptName("mimo")`). It is NOT a Claude Code or Gemini CLI fork and its JSON output does not match Claude Code's result object: it is opencode 1.x's JSONL event stream. Fixtures derived from source, not run.
 

@@ -5,55 +5,55 @@
       "name": "Claude Code",
       "source": "npm:@anthropic-ai/claude-code",
       "repo": "anthropics/claude-code",
-      "version": "2.1.322",
-      "verified": "2026-11-11"
+      "version": "2.1.337",
+      "verified": "2026-12-07"
     },
     "codex": {
       "name": "Codex",
       "source": "github:openai/codex",
       "repo": "openai/codex",
-      "version": "0.166.0",
-      "tag": "rust-v0.166.0",
-      "verified": "2026-11-06"
+      "version": "0.174.0",
+      "tag": "rust-v0.174.0",
+      "verified": "2026-12-07"
     },
     "gemini": {
       "name": "Gemini CLI",
       "source": "github:google-gemini/gemini-cli",
       "repo": "google-gemini/gemini-cli",
-      "version": "0.67.0",
-      "tag": "v0.67.0",
-      "verified": "2026-11-06"
+      "version": "0.72.0",
+      "tag": "v0.72.0",
+      "verified": "2026-12-07"
     },
     "opencode": {
       "name": "opencode",
       "source": "github:anomalyco/opencode",
       "repo": "anomalyco/opencode",
-      "version": "2.2.7",
-      "tag": "v2.2.7",
-      "verified": "2026-11-11"
+      "version": "2.4.5",
+      "tag": "v2.4.5",
+      "verified": "2026-12-07"
     },
     "qwen": {
       "name": "Qwen Code",
       "source": "github:QwenLM/qwen-code",
       "repo": "QwenLM/qwen-code",
-      "version": "0.27.2",
-      "tag": "v0.27.2",
+      "version": "0.29.5",
+      "tag": "v0.29.5",
       "tag_pattern": "^v[0-9]",
-      "verified": "2026-11-11"
+      "verified": "2026-12-07"
     },
     "cursor": {
       "name": "Cursor CLI",
       "source": "installer:https://cursor.com/install",
       "repo": null,
-      "version": "2026.11.05-86047df",
-      "verified": "2026-11-06"
+      "version": "2026.12.04-3564be9",
+      "verified": "2026-12-07"
     },
     "copilot": {
       "name": "Copilot CLI",
       "source": "npm:@github/copilot",
       "repo": null,
-      "version": "1.0.112",
-      "verified": "2026-11-16"
+      "version": "1.0.121",
+      "verified": "2026-12-07"
     },
     "grok": {
       "name": "Grok Build",
@@ -73,52 +73,52 @@
       "name": "Goose",
       "source": "github:block/goose",
       "repo": "block/goose",
-      "version": "1.58.0",
+      "version": "1.62.0",
       "tag_pattern": "^v?[0-9]",
-      "verified": "2026-11-16"
+      "verified": "2026-12-07"
     },
     "amp": {
       "name": "Amp",
       "source": "npm:@ampcode/cli",
       "repo": null,
-      "version": "0.0.1794816357",
-      "verified": "2026-11-16"
+      "version": "0.0.1796587248-g270894",
+      "verified": "2026-12-07"
     },
     "droid": {
       "name": "Factory Droid",
       "source": "npm:droid",
       "repo": null,
-      "version": "1.12.1",
-      "verified": "2026-11-16"
+      "version": "1.28.0",
+      "verified": "2026-12-07"
     },
     "kimi": {
       "name": "Kimi Code",
       "source": "npm:@moonshot-ai/kimi-code",
       "repo": "MoonshotAI/kimi-code",
-      "version": "2.6.2",
-      "verified": "2026-11-16"
+      "version": "2.9.0",
+      "verified": "2026-12-07"
     },
     "kilo": {
       "name": "Kilo Code CLI",
       "source": "npm:@kilocode/cli",
       "repo": "Kilo-Org/kilocode",
-      "version": "7.8.28",
-      "verified": "2026-11-16"
+      "version": "7.8.40",
+      "verified": "2026-12-07"
     },
     "cline": {
       "name": "Cline CLI",
       "source": "npm:cline",
       "repo": "cline/cline",
-      "version": "3.0.74",
-      "verified": "2026-11-16"
+      "version": "3.0.76",
+      "verified": "2026-12-07"
     },
     "crush": {
       "name": "Crush",
       "source": "github:charmbracelet/crush",
       "repo": "charmbracelet/crush",
-      "version": "0.100.0",
+      "version": "0.105.0",
       "tag_pattern": "^v?[0-9]",
-      "verified": "2026-11-16"
+      "verified": "2026-12-07"
     },
     "aider": {
       "name": "Aider",
@@ -139,43 +139,43 @@
       "name": "Pi",
       "source": "npm:@earendil-works/pi-coding-agent",
       "repo": "badlogic/pi-mono",
-      "version": "1.5.2",
-      "verified": "2026-11-16"
+      "version": "1.8.0",
+      "verified": "2026-12-07"
     },
     "omp": {
       "name": "oh-my-pi",
       "source": "npm:@oh-my-pi/pi-coding-agent",
       "repo": "can1357/oh-my-pi",
-      "version": "18.20.3",
-      "verified": "2026-11-16"
+      "version": "19.4.7",
+      "verified": "2026-12-07"
     },
     "openclaude": {
       "name": "OpenClaude",
       "source": "npm:@twigpine/openclaude",
       "repo": "Gitlawb/openclaude",
-      "version": "0.36.0",
-      "verified": "2026-11-16"
+      "version": "0.38.0",
+      "verified": "2026-12-07"
     },
     "codebuddy": {
       "name": "CodeBuddy Code",
       "source": "npm:@tencent-ai/codebuddy-code",
       "repo": null,
-      "version": "2.184.0",
-      "verified": "2026-11-16"
+      "version": "2.189.0",
+      "verified": "2026-12-07"
     },
     "qoder": {
       "name": "Qoder CLI",
       "source": "npm:@qoder-ai/qodercli",
       "repo": null,
-      "version": "1.1.89",
-      "verified": "2026-11-16"
+      "version": "1.1.106",
+      "verified": "2026-12-07"
     },
     "qoder-cn": {
       "name": "Qoder CN",
       "source": "npm:@qodercn-ai/qoderclicn",
       "repo": null,
-      "version": "1.1.89",
-      "verified": "2026-11-16"
+      "version": "1.1.106",
+      "verified": "2026-12-07"
     },
     "kiro": {
       "name": "Kiro CLI",
@@ -188,8 +188,8 @@
       "name": "Auggie",
       "source": "npm:@augmentcode/auggie",
       "repo": null,
-      "version": "0.37.1",
-      "verified": "2026-11-16"
+      "version": "1.2.3",
+      "verified": "2026-12-07"
     },
     "devin": {
       "name": "Devin CLI",
@@ -209,39 +209,39 @@
       "name": "Mistral Vibe",
       "source": "github:mistralai/mistral-vibe",
       "repo": "mistralai/mistral-vibe",
-      "version": "3.1.2",
+      "version": "3.2.1",
       "tag_pattern": "^v?[0-9]",
-      "verified": "2026-11-16"
+      "verified": "2026-12-07"
     },
     "hermes": {
       "name": "Hermes Agent",
       "source": "github:NousResearch/hermes-agent",
       "repo": "NousResearch/hermes-agent",
-      "version": "0.23.1",
+      "version": "0.23.6",
       "tag_pattern": "^v?[0-9]",
-      "verified": "2026-11-16"
+      "verified": "2026-12-07"
     },
     "openclaw": {
       "name": "OpenClaw",
       "source": "npm:openclaw",
       "repo": "openclaw/openclaw",
-      "version": "2026.11.4",
-      "verified": "2026-11-16"
+      "version": "2026.12.3",
+      "verified": "2026-12-07"
     },
     "jcode": {
       "name": "Jcode",
       "source": "github:1jehuang/jcode",
       "repo": "1jehuang/jcode",
-      "version": "0.99.1",
+      "version": "1.4.0",
       "tag_pattern": "^v?[0-9]",
-      "verified": "2026-11-16"
+      "verified": "2026-12-07"
     },
     "mimo": {
       "name": "MiMo Code",
       "source": "npm:@mimo-ai/cli",
       "repo": "XiaomiMiMo/MiMo-Code",
-      "version": "0.1.17",
-      "verified": "2026-11-16"
+      "version": "0.1.18",
+      "verified": "2026-12-07"
     },
     "ante": {
       "name": "Ante",
@@ -275,31 +275,31 @@
       "name": "ZCode",
       "source": "github:zai-org/ZCode",
       "repo": "zai-org/ZCode",
-      "version": "3.18.2",
+      "version": "4.0.0",
       "tag_pattern": "^v?[0-9]",
-      "verified": "2026-11-16"
+      "verified": "2026-12-07"
     },
     "prime": {
       "name": "Prime Agent",
       "source": "github:PrimeIntellect-ai/prime-agent",
       "repo": "PrimeIntellect-ai/prime-agent",
-      "version": "0.10.3",
+      "version": "0.10.7",
       "tag_pattern": "^v?[0-9]",
-      "verified": "2026-11-16"
+      "verified": "2026-12-07"
     },
     "autohand": {
       "name": "Autohand Code",
       "source": "npm:autohand-cli",
       "repo": "autohandai/code-cli",
-      "version": "0.9.11",
-      "verified": "2026-11-16"
+      "version": "0.9.14",
+      "verified": "2026-12-07"
     },
     "command-code": {
       "name": "Command Code",
       "source": "npm:command-code",
       "repo": null,
-      "version": "1.89.1",
-      "verified": "2026-11-16"
+      "version": "1.95.0",
+      "verified": "2026-12-07"
     }
   }
 }

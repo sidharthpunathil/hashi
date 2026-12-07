@@ -239,26 +239,26 @@ mod tests {
     #[test]
     fn newer_than_verified_uses_the_json() {
         assert_eq!(
-            newer_than_verified(AgentKind::Codex, "codex-cli 0.170.1"),
-            Some("0.166.0")
+            newer_than_verified(AgentKind::Codex, "codex-cli 0.180.1"),
+            Some("0.174.0")
         );
         assert_eq!(
-            newer_than_verified(AgentKind::Codex, "codex-cli 0.166.4"),
+            newer_than_verified(AgentKind::Codex, "codex-cli 0.174.4"),
             None
         );
         assert_eq!(newer_than_verified(AgentKind::Opencode, "2.1.0"), None);
         assert_eq!(newer_than_verified(AgentKind::Claude, "garbage"), None);
         assert_eq!(
-            newer_than_verified(AgentKind::Cursor, "2026.11.20-abcdef1"),
-            Some("2026.11.05-86047df")
+            newer_than_verified(AgentKind::Cursor, "2026.12.20-abcdef1"),
+            Some("2026.12.04-3564be9")
         );
     }
 
     #[test]
     fn doctor_note_names_the_versions_and_next_steps() {
         assert_eq!(
-            newer_note(AgentKind::Codex, "codex-cli 0.170.1").unwrap(),
-            "codex 0.170.1 is newer than the version Hashi was verified with (0.166.0). \
+            newer_note(AgentKind::Codex, "codex-cli 0.180.1").unwrap(),
+            "codex 0.180.1 is newer than the version Hashi was verified with (0.174.0). \
              If runs fail, run hashi report and check for an update with hashi update --check."
         );
         assert!(

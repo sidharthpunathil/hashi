@@ -18,7 +18,7 @@
 use super::AgentKind;
 use super::spec::{Events, Fields, Identity, Login, Output, Prompt, Spec, Switch};
 
-/// Copilot CLI: `copilot --output-format json`. Checked against 1.0.112 (from source);
+/// Copilot CLI: `copilot --output-format json`. Checked against 1.0.112 and 1.0.121 (from source);
 /// notes in `docs/research/agents/copilot.md`.
 pub const COPILOT: Spec = Spec {
     kind: AgentKind::Copilot,
@@ -61,6 +61,9 @@ pub const COPILOT: Spec = Spec {
         "--additional-mcp-config",
         "--enable-mcp-server",
         "--plugin-dir",
+        // 1.0.120: loads a Node module into every extension process.
+        "--extension-preload",
+        "--extension-sdk-path",
         "--mcp-github-auth",
         "--enable-all-github-mcp-tools",
         "--add-github-mcp-toolset",
@@ -329,8 +332,11 @@ pub const ANTIGRAVITY: Spec = Spec {
     glyph: "⬡",
 };
 
-/// Goose: `goose run -q --output-format stream-json`. Checked against 1.44.0 (from a recorded run);
-/// notes in `docs/research/agents/goose.md`.
+/// Goose: `goose run -q --output-format stream-json`. Checked against 1.44.0 (from a recorded run)
+/// and 1.62.0 (from source); notes in `docs/research/agents/goose.md`. Chat
+/// mode was removed in 1.60, so `GOOSE_MODE` is `approve`: a headless tool
+/// call then aborts the run (exit 1, message on stderr) unless the account's
+/// `permission.yaml` always allows that tool.
 pub const GOOSE: Spec = Spec {
     kind: AgentKind::Goose,
     id: "goose",
@@ -345,7 +351,7 @@ pub const GOOSE: Spec = Spec {
     model_on_resume: true,
     env: &[
         ("GOOSE_SLASH_COMMANDS_ENABLED", "false"),
-        ("GOOSE_MODE", "chat"),
+        ("GOOSE_MODE", "approve"),
         ("GOOSE_TELEMETRY_OFF", "1"),
     ],
     unsafe_flags: &[
@@ -421,7 +427,7 @@ pub const GOOSE: Spec = Spec {
     glyph: "◭",
 };
 
-/// Amp: `amp --stream-json`. Checked against 0.0.1794816357-gc47859 (from docs);
+/// Amp: `amp --stream-json`. Checked against 0.0.1794816357-gc47859 (from docs) and 0.0.1796587248-g270894 (binary strings);
 /// notes in `docs/research/agents/amp.md`.
 pub const AMP: Spec = Spec {
     kind: AgentKind::Amp,
@@ -487,6 +493,9 @@ pub const AMP: Spec = Spec {
         "you've reached your free usage limit",
         "low credit balance",
         "too many requests",
+        "usage is at its monthly limit",
+        "usage limit has been reached",
+        "exceeded your usage limit",
     ],
     text_errors: &[],
     install: Some(
@@ -496,7 +505,7 @@ pub const AMP: Spec = Spec {
     glyph: "⚡",
 };
 
-/// Factory Droid: `droid exec -o json`. Checked against 1.12.1 (from source);
+/// Factory Droid: `droid exec -o json`. Checked against 1.12.1 and 1.28.0 (from source);
 /// notes in `docs/research/agents/droid.md`.
 pub const DROID: Spec = Spec {
     kind: AgentKind::Droid,
@@ -524,6 +533,7 @@ pub const DROID: Spec = Spec {
         "--input-format",
         "--worktree",
         "-w",
+        "--workstream",
     ],
     auto_approves: true,
     slash_commands: true,
@@ -560,7 +570,7 @@ pub const DROID: Spec = Spec {
     glyph: "◘",
 };
 
-/// Kimi Code: `kimi --output-format stream-json`. Checked against 2.6.2 (from source);
+/// Kimi Code: `kimi --output-format stream-json`. Checked against 2.6.2 and 2.9.0 (from source);
 /// notes in `docs/research/agents/kimi.md`.
 pub const KIMI: Spec = Spec {
     kind: AgentKind::Kimi,
@@ -590,6 +600,10 @@ pub const KIMI: Spec = Spec {
         "--environment-cwd",
         "--agent-file",
         "--skills-dir",
+        // 2.9: runs the session in a new git worktree instead.
+        "-w",
+        "--worktree",
+        "--worktree-base",
     ],
     auto_approves: true,
     slash_commands: true,
@@ -652,7 +666,7 @@ pub const KIMI: Spec = Spec {
     glyph: "☾",
 };
 
-/// Kilo Code CLI: `kilo run --format json`. Checked against 7.8.28 (from source);
+/// Kilo Code CLI: `kilo run --format json`. Checked against 7.8.28 and 7.8.40 (from source);
 /// notes in `docs/research/agents/kilo.md`.
 pub const KILO: Spec = Spec {
     kind: AgentKind::Kilo,
@@ -754,7 +768,7 @@ pub const KILO: Spec = Spec {
     glyph: "◆",
 };
 
-/// Cline CLI: `cline --json`. Checked against @cline/cli (from source);
+/// Cline CLI: `cline --json`. Checked against @cline/cli 3.0.74 and 3.0.76 (from source);
 /// notes in `docs/research/agents/cline.md`.
 pub const CLINE: Spec = Spec {
     kind: AgentKind::Cline,
@@ -768,7 +782,10 @@ pub const CLINE: Spec = Spec {
     model_flag: Some("--model"),
     resume_flag: None,
     model_on_resume: true,
-    env: &[("CLINE_NO_AUTO_UPDATE", "1")],
+    env: &[
+        ("CLINE_NO_AUTO_UPDATE", "1"),
+        ("CLINE_TELEMETRY_DISABLED", "1"),
+    ],
     unsafe_flags: &[
         "-y",
         "--yolo",
@@ -856,8 +873,11 @@ pub const CLINE: Spec = Spec {
     glyph: "◐",
 };
 
-/// Crush: `crush run -q`. Checked against v0.100.0 (from a recorded run);
-/// notes in `docs/research/agents/crush.md`.
+/// Crush: `crush run -q`. Checked against v0.100.0 (from a recorded run) and
+/// v0.105.0 (from source); notes in `docs/research/agents/crush.md`.
+/// `CRUSH_CLIENT_SERVER=0` keeps a run local: by v0.105 any loaded config,
+/// the project's included, can turn on client/server mode, which attaches
+/// to one server shared by the whole OS user.
 pub const CRUSH: Spec = Spec {
     kind: AgentKind::Crush,
     id: "crush",
@@ -874,6 +894,7 @@ pub const CRUSH: Spec = Spec {
         ("CRUSH_DISABLE_METRICS", "1"),
         ("DO_NOT_TRACK", "1"),
         ("CRUSH_DISABLE_PROVIDER_AUTO_UPDATE", "1"),
+        ("CRUSH_CLIENT_SERVER", "0"),
     ],
     unsafe_flags: &[
         "-y",
@@ -919,6 +940,10 @@ pub const CRUSH: Spec = Spec {
         "CRUSH_CACHE_DIR",
         "CRUSH_SKILLS_DIR",
         "CRUSH_CLIENT_SERVER",
+        "CRUSH_DATA_DIR",
+        "CRUSH_CLEAN",
+        "CRUSH_CLEAN_LOGINS",
+        "HYPER_API_KEY",
     ],
     login: Some(Login {
         args: &["login"],
@@ -1121,7 +1146,7 @@ pub const CONTINUE: Spec = Spec {
     glyph: "»",
 };
 
-/// Pi: `pi -p --mode json`. Checked against 1.5.2 (from source);
+/// Pi: `pi -p --mode json`. Checked against 1.5.2 and 1.8.0 (from source);
 /// notes in `docs/research/agents/pi.md`.
 pub const PI: Spec = Spec {
     kind: AgentKind::Pi,
@@ -1143,12 +1168,8 @@ pub const PI: Spec = Spec {
     model_flag: Some("--model"),
     resume_flag: Some("--session-id"),
     model_on_resume: true,
-    env: &[
-        ("PI_OFFLINE", "1"),
-        ("PI_SKIP_VERSION_CHECK", "1"),
-        ("PI_TELEMETRY", "0"),
-    ],
-    unsafe_flags: &["--approve", "-a"],
+    env: &[("PI_OFFLINE", "1"), ("PI_SKIP_VERSION_CHECK", "1")],
+    unsafe_flags: &["--approve", "-a", "--agent-dir"],
     auto_approves: false,
     slash_commands: true,
     word_commands: false,
@@ -1238,7 +1259,7 @@ pub const PI: Spec = Spec {
     glyph: "π",
 };
 
-/// oh-my-pi: `omp -p --mode json`. Checked against 18.20.3 (from source);
+/// oh-my-pi: `omp -p --mode json`. Checked against 18.20.3 and 19.4.7 (from source);
 /// notes in `docs/research/agents/omp.md`.
 pub const OMP: Spec = Spec {
     kind: AgentKind::Omp,
@@ -1329,6 +1350,11 @@ pub const OMP: Spec = Spec {
         "credits_required",
         "free-models-per-day",
         "will reset",
+        "budget exceeded",
+        "budget has been exceeded",
+        "usage quota has been exhausted",
+        "tokens per day",
+        "requests per day",
     ],
     text_errors: &[],
     install: Some(
@@ -1338,7 +1364,7 @@ pub const OMP: Spec = Spec {
     glyph: "π",
 };
 
-/// OpenClaude: `openclaude -p --output-format json`. Checked against 0.36.0 (from source);
+/// OpenClaude: `openclaude -p --output-format json`. Checked against 0.36.0 and 0.38.0 (from source);
 /// notes in `docs/research/agents/openclaude.md`.
 pub const OPENCLAUDE: Spec = Spec {
     kind: AgentKind::Openclaude,
@@ -1361,6 +1387,9 @@ pub const OPENCLAUDE: Spec = Spec {
         ("DISABLE_AUTOUPDATER", "1"),
         ("DISABLE_TELEMETRY", "1"),
         ("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1"),
+        // 0.37: either one retries a 429 for hours instead of failing.
+        ("CLAUDE_CODE_UNATTENDED_RETRY", "0"),
+        ("CLAUDE_CODE_RETRY_WATCHDOG", "0"),
     ],
     unsafe_flags: &[
         "--dangerously-skip-permissions",
@@ -1427,6 +1456,7 @@ pub const OPENCLAUDE: Spec = Spec {
         "OPENGATEWAY_API_KEY",
         "OPENGATEWAY_BASE_URL",
         "OPENCLAUDE_PROFILE_GOAL",
+        "STRAITLY_API_KEY",
     ],
     login: Some(Login {
         args: &["auth", "login"],
@@ -1453,7 +1483,7 @@ pub const OPENCLAUDE: Spec = Spec {
     glyph: "✳",
 };
 
-/// CodeBuddy Code: `codebuddy -p --output-format stream-json`. Checked against 2.184.0 (from source);
+/// CodeBuddy Code: `codebuddy -p --output-format stream-json`. Checked against 2.184.0 and 2.189.0 (from source);
 /// notes in `docs/research/agents/codebuddy.md`.
 pub const CODEBUDDY: Spec = Spec {
     kind: AgentKind::Codebuddy,
@@ -1492,6 +1522,7 @@ pub const CODEBUDDY: Spec = Spec {
         "--acp",
         "--remote-control",
         "--swarm",
+        "--cron-run-task",
     ],
     auto_approves: false,
     slash_commands: true,
@@ -1509,6 +1540,7 @@ pub const CODEBUDDY: Spec = Spec {
         "CODEBUDDY_CREDENTIALS_IN_MEMORY",
         "CODEBUDDY_CONFIG_DIR",
         "CODEBUDDY_IS_SANDBOX",
+        "CODEBUDDY_AUTH_FILE_PATH",
     ],
     login: Some(Login {
         args: &[],
@@ -1534,6 +1566,13 @@ pub const CODEBUDDY: Spec = Spec {
         "额度已用尽",
         "额度不足",
         "请求限流",
+        "has reached its usage limit",
+        "exceeded your current quota",
+        "insufficient_quota",
+        "credit balance is too low",
+        "billing_hard_limit_reached",
+        "余额不足",
+        "已欠费",
     ],
     text_errors: &[],
     install: Some(
@@ -1543,7 +1582,7 @@ pub const CODEBUDDY: Spec = Spec {
     glyph: "◎",
 };
 
-/// Qoder CLI: `qodercli -p --output-format json`. Checked against 1.1.89 (from source);
+/// Qoder CLI: `qodercli -p --output-format json`. Checked against 1.1.89 and 1.1.106 (from source);
 /// notes in `docs/research/agents/qoder.md`.
 pub const QODER: Spec = Spec {
     kind: AgentKind::Qoder,
@@ -1595,6 +1634,11 @@ pub const QODER: Spec = Spec {
         "QODER_SDK_ACCESS_TOKEN",
         "QODER_SDK_AUTH_PAYLOAD_FILE",
         "QODER_SDK_AUTH_CONFIG_DIR",
+        "QWEN_QODER_REGION",
+        "QWEN_QODER_AUTH_BASE_URL",
+        "QWEN_QODER_OPENAPI_BASE_URL",
+        "QWEN_QODER_GATEWAY_BASE_URL",
+        "QWEN_QODER_CLIENT_ID",
     ],
     login: Some(Login {
         args: &["login"],
@@ -1615,6 +1659,10 @@ pub const QODER: Spec = Spec {
         "usage limit has been reached",
         "daily usage limit",
         "daily quota",
+        "credits have been exhausted",
+        "credits limit",
+        "account limit has been reached",
+        "free usage limit",
     ],
     text_errors: &[],
     install: Some(
@@ -1624,7 +1672,7 @@ pub const QODER: Spec = Spec {
     glyph: "◩",
 };
 
-/// Qoder CN: `qoderclicn -p --output-format json`. Checked against 1.1.89 (from source);
+/// Qoder CN: `qoderclicn -p --output-format json`. Checked against 1.1.89 and 1.1.106 (from source);
 /// notes in `docs/research/agents/qoder-cn.md`.
 pub const QODER_CN: Spec = Spec {
     kind: AgentKind::QoderCn,
@@ -1676,6 +1724,15 @@ pub const QODER_CN: Spec = Spec {
         "QODERCN_SDK_ACCESS_TOKEN",
         "QODERCN_SDK_AUTH_PAYLOAD_FILE",
         "QODERCN_SDK_AUTH_CONFIG_DIR",
+        // The CN build keeps the fixed `QODER_` prefix for these.
+        "QODER_SDK_ACCESS_TOKEN",
+        "QODER_SDK_AUTH_PAYLOAD_FILE",
+        "QODER_SDK_AUTH_CONFIG_DIR",
+        "QWEN_QODER_REGION",
+        "QWEN_QODER_AUTH_BASE_URL",
+        "QWEN_QODER_OPENAPI_BASE_URL",
+        "QWEN_QODER_GATEWAY_BASE_URL",
+        "QWEN_QODER_CLIENT_ID",
     ],
     login: Some(Login {
         args: &["login"],
@@ -1696,6 +1753,10 @@ pub const QODER_CN: Spec = Spec {
         "usage limit has been reached",
         "daily usage limit",
         "daily quota",
+        "credits have been exhausted",
+        "credits limit",
+        "account limit has been reached",
+        "free usage limit",
     ],
     text_errors: &[],
     install: Some(
@@ -1767,54 +1828,91 @@ pub const KIRO: Spec = Spec {
     glyph: "◕",
 };
 
-/// Auggie: `auggie --print --quiet --output-format json`. Checked against 0.37.1 (from source);
-/// notes in `docs/research/agents/auggie.md`.
+/// Auggie: `auggie -p --mode json`. Checked against 0.37.1 (from source) and
+/// 1.2.3 (from the bundle); notes in `docs/research/agents/auggie.md`.
+/// 1.x is a rewrite on the Pi coding agent: the 0.x flags are unknown
+/// options there, the output is Pi's JSONL and resuming takes `--session`.
+/// Workspace extensions, skills, prompt templates and MCP servers load with
+/// no trust check, so all of them are turned off; any `--mcp-config` value
+/// replaces every MCP server from settings.
 pub const AUGGIE: Spec = Spec {
     kind: AgentKind::Auggie,
     id: "auggie",
     display: "Auggie",
     binaries: &["auggie"],
     aliases: &["augment", "augment-code"],
-    base_args: &["--print", "--quiet", "--output-format", "json"],
+    base_args: &["-p", "--mode", "json"],
     pinned_args: &[
-        &["--disable-process-tools"],
-        &["--remove-tool", "launch-process"],
+        &["--tools", "read,grep,find,ls"],
         &["--remove-tool", "bash"],
-        &["--remove-tool", "kill-process"],
-        &["--remove-tool", "write-process"],
-        &["--remove-tool", "save-file"],
-        &["--remove-tool", "str-replace-editor"],
-        &["--remove-tool", "remove-files"],
-        &["--remove-tool", "apply_patch"],
         &["--remove-tool", "edit"],
         &["--remove-tool", "write"],
-        &["--remove-tool", "setup-script"],
         &["--remove-tool", "web-fetch"],
-        &["--no-update-terminal-title"],
+        &["--remove-tool", "web-search"],
+        &["--no-extensions"],
+        &["--no-skills"],
+        &["--no-prompt-templates"],
+        &["--mcp-config", "{\"mcpServers\":{}}"],
     ],
-    prompt: Prompt::FlagEq("--instruction"),
+    prompt: Prompt::DashDash,
     model_flag: Some("--model"),
-    resume_flag: Some("--resume"),
+    resume_flag: Some("--session"),
     model_on_resume: true,
-    env: &[("AUGMENT_DISABLE_AUTO_UPDATE", "1")],
+    env: &[
+        ("AUGMENT_DISABLE_AUTO_UPDATE", "1"),
+        ("PI_SKIP_VERSION_CHECK", "1"),
+    ],
     unsafe_flags: &[
         "--permission",
         "--mcp-config",
-        "--startup-script",
-        "--startup-script-file",
+        "--mcp",
         "--plugin-dir",
-        "--override-tool-schemas",
-        "--cloud",
-        "--github-api-token",
-        "--queue",
         "--system-prompt",
-        "--replace-in-system-prompt",
-        "--augment-session-json",
+        "--append-system-prompt",
+        "--tools",
+        "--extension",
+        "-e",
+        "--skill",
+        "--rule",
+        "--rules",
+        "--prompt-template",
+        "--augment-cache-dir",
+        "--session-dir",
+        "--workspace-root",
+        "-w",
+        "--add-workspace",
+        "--discover-workspaces",
+        "--worktree",
+        "--mode",
+        "--acp",
+        "--allow-indexing",
+        "--cloud-agent",
+        "--enable-hashline",
+        "--enable-tool-search",
+        "--export",
+        "--fork",
+        "-c",
+        "--continue",
+        "-r",
+        "--resume",
+        "--login-url",
     ],
     auto_approves: true,
     slash_commands: true,
     word_commands: true,
-    output: Output::ClaudeResult,
+    output: Output::Jsonl(Events {
+        kind: "/type",
+        text_kind: "message_end",
+        text: "/message/content",
+        concat: false,
+        session: Some("/id"),
+        usage_kind: Some("message_end"),
+        input_tokens: Some("/message/usage/input"),
+        output_tokens: Some("/message/usage/output"),
+        cost: Some("/message/usage/cost/total"),
+        error_kind: Some("message_end"),
+        error: Some("/message/errorMessage"),
+    }),
     dir_var: None,
     account_env: &[],
     key_var: Some("AUGMENT_SESSION_AUTH"),
@@ -1822,17 +1920,19 @@ pub const AUGGIE: Spec = Spec {
         "AUGMENT_SESSION_AUTH",
         "AUGMENT_API_TOKEN",
         "AUGMENT_API_URL",
+        "AUGMENT_CACHE_DIR",
+        "AUGGIE_CODING_AGENT_DIR",
         "GITHUB_API_TOKEN",
     ],
     login: Some(Login {
-        args: &["login"],
+        args: &["auth", "login"],
         hint: Some(
-            "Run `auggie login` (OAuth in browser), then `auggie token print` and pass the JSON as AUGMENT_SESSION_AUTH for automation.",
+            "Run `auggie auth login`, then `auggie token print` and pass the JSON as AUGMENT_SESSION_AUTH for automation.",
         ),
     }),
     switch: None,
     status_args: None,
-    limit_messages: &["rate limit reached", "rate limited", "rate limit exceeded"],
+    limit_messages: &["rate limit", "too many requests", "billing or usage limit"],
     text_errors: &[],
     install: Some("npm install -g @augmentcode/auggie"),
     color: (110, 230, 180),
@@ -1956,7 +2056,7 @@ pub const ROVODEV: Spec = Spec {
     glyph: "◈",
 };
 
-/// Mistral Vibe: `vibe --output streaming`. Checked against 3.1.2 (from source);
+/// Mistral Vibe: `vibe --output streaming`. Checked against 3.1.2 and 3.2.1 (from source);
 /// notes in `docs/research/agents/vibe.md`.
 pub const VIBE: Spec = Spec {
     kind: AgentKind::Vibe,
@@ -1981,6 +2081,8 @@ pub const VIBE: Spec = Spec {
         "--workdir",
         "--agent-socket",
         "--enabled-tools",
+        // 3.2: overrides the `--agent ask` pin.
+        "--approval-policy",
     ],
     auto_approves: false,
     slash_commands: true,
@@ -2011,6 +2113,7 @@ pub const VIBE: Spec = Spec {
         "VIBE_CONSOLE_BASE_URL",
         "VIBE_CLI_OIDC_ENABLED",
         "VIBE_HOME",
+        "VIBE_TOKEN_STORE",
     ],
     login: Some(Login {
         args: &["--setup"],
@@ -2026,6 +2129,10 @@ pub const VIBE: Spec = Spec {
         "too many requests",
         "http 429",
         "capacity exceeded",
+        // 3.1.3: HTTP 402 is printed as the provider's own sentence.
+        "payment required",
+        "exhausted your budget",
+        "spending limit",
     ],
     text_errors: &[],
     install: Some(
@@ -2035,7 +2142,7 @@ pub const VIBE: Spec = Spec {
     glyph: "≋",
 };
 
-/// Hermes Agent: `hermes chat --format stream-json`. Checked against main (from source);
+/// Hermes Agent: `hermes chat --format stream-json`. Checked against main and 0.23.6 (from source);
 /// notes in `docs/research/agents/hermes.md`.
 pub const HERMES: Spec = Spec {
     kind: AgentKind::Hermes,
@@ -2173,7 +2280,7 @@ pub const HERMES: Spec = Spec {
     glyph: "☿",
 };
 
-/// OpenClaw: `openclaw agent exec --json`. Checked against 2026.11.4 (from source);
+/// OpenClaw: `openclaw agent exec --json`. Checked against 2026.11.4 and 2026.12.3 (from source);
 /// notes in `docs/research/agents/openclaw.md`.
 pub const OPENCLAW: Spec = Spec {
     kind: AgentKind::Openclaw,
@@ -2188,7 +2295,13 @@ pub const OPENCLAW: Spec = Spec {
     resume_flag: None,
     model_on_resume: true,
     env: &[],
-    unsafe_flags: &["--state-dir", "--config", "--no-auth-env-only"],
+    unsafe_flags: &[
+        "--state-dir",
+        "--config",
+        // 2026.12: deep-merges JSON over the config, its `env` block included.
+        "--config-override",
+        "--no-auth-env-only",
+    ],
     auto_approves: true,
     slash_commands: true,
     word_commands: false,
@@ -2241,6 +2354,10 @@ pub const OPENCLAW: Spec = Spec {
         "needs a short break",
         "billing error",
         "billing problem",
+        "spending limit",
+        "accept more requests",
+        "asking us to slow down",
+        "billing issue",
         "exceeded your current quota",
         "insufficient credits",
         "payment required",
@@ -2253,7 +2370,7 @@ pub const OPENCLAW: Spec = Spec {
     glyph: "⚘",
 };
 
-/// Jcode: `jcode run --ndjson`. Checked against 0.99.1 (from source);
+/// Jcode: `jcode run --ndjson`. Checked against 0.99.1 and 1.4.0 (from source);
 /// notes in `docs/research/agents/jcode.md`.
 pub const JCODE: Spec = Spec {
     kind: AgentKind::Jcode,
@@ -2277,6 +2394,10 @@ pub const JCODE: Spec = Spec {
         ("JCODE_RUN_MCP", "0"),
         ("JCODE_NO_TELEMETRY", "1"),
         ("DO_NOT_TRACK", "1"),
+        // 1.x runs Antigravity through the host's own `agy` login and tool
+        // approvals whenever `agy` is on PATH; a path that does not exist
+        // turns that route off.
+        ("JCODE_ANTIGRAVITY_CLI", "/nonexistent/hashi-disabled-agy"),
     ],
     unsafe_flags: &[
         "--tools",
@@ -2285,6 +2406,11 @@ pub const JCODE: Spec = Spec {
         "--socket",
         "--ssh",
         "--auto-update",
+        // 1.x: uploads the API keys and Claude and Codex logins in the
+        // environment to a gateway, which `--serverless-url` chooses.
+        "--serverless",
+        "--serverless-url",
+        "--serverless-host",
     ],
     auto_approves: true,
     slash_commands: false,
@@ -2360,7 +2486,7 @@ pub const JCODE: Spec = Spec {
     glyph: "ʝ",
 };
 
-/// MiMo Code: `mimo run --format json`. Checked against 0.1.17 (from source);
+/// MiMo Code: `mimo run --format json`. Checked against 0.1.17 and 0.1.18 (from source);
 /// notes in `docs/research/agents/mimo.md`.
 pub const MIMO: Spec = Spec {
     kind: AgentKind::Mimo,
@@ -2752,7 +2878,7 @@ pub const DEEPSEEK: Spec = Spec {
     glyph: "◗",
 };
 
-/// ZCode: `zcode --output-format stream-json`. Checked against 3.18.2 (from source);
+/// ZCode: `zcode --output-format stream-json`. Checked against 3.18.2 and 4.0.0 (from source);
 /// notes in `docs/research/agents/zcode.md`.
 pub const ZCODE: Spec = Spec {
     kind: AgentKind::Zcode,
@@ -2801,6 +2927,8 @@ pub const ZCODE: Spec = Spec {
         "ZCODE_CREDENTIAL_SECRET_FILE",
         "ZCODE_BUILTIN_PROVIDER_CONFIG_FILE",
         "ZCODE_ENV",
+        // 4.0: an absolute path here replaces the account's credentials file.
+        "ZCODE_CREDENTIALS_FILE",
     ],
     login: Some(Login {
         args: &["login"],
@@ -2821,7 +2949,7 @@ pub const ZCODE: Spec = Spec {
     glyph: "ℤ",
 };
 
-/// Prime Agent: `prime-agent --mode json`. Checked against 0.10.3 (from source);
+/// Prime Agent: `prime-agent --mode json`. Checked against 0.10.3 and 0.10.7 (from source);
 /// notes in `docs/research/agents/prime.md`.
 pub const PRIME: Spec = Spec {
     kind: AgentKind::Prime,
@@ -2835,8 +2963,25 @@ pub const PRIME: Spec = Spec {
     model_flag: Some("--model"),
     resume_flag: Some("--resume"),
     model_on_resume: true,
-    env: &[("PRIME_AGENT_TELEMETRY", "0"), ("DO_NOT_TRACK", "1")],
-    unsafe_flags: &["--autonomous", "--autonomous-gate", "--goal", "--api-key"],
+    env: &[
+        ("PRIME_AGENT_TELEMETRY", "0"),
+        ("DO_NOT_TRACK", "1"),
+        // 0.10.4: print and JSON runs go through a running daemon, one per
+        // OS user, whose worker uses the daemon's own agent directory. A
+        // socket that does not exist keeps the run in process.
+        (
+            "PRIME_AGENT_DAEMON_SOCKET",
+            "/nonexistent/hashi-no-prime-daemon.sock",
+        ),
+    ],
+    unsafe_flags: &[
+        "--autonomous",
+        "--autonomous-gate",
+        "--goal",
+        "--api-key",
+        "--daemon-socket",
+        "--mode",
+    ],
     auto_approves: true,
     slash_commands: true,
     word_commands: false,
@@ -2894,6 +3039,7 @@ pub const PRIME: Spec = Spec {
         "GOOGLE_CLOUD_PROJECT",
         "GOOGLE_CLOUD_LOCATION",
         "AWS_REGION",
+        "PRIME_TEAM_ID",
     ],
     login: Some(Login {
         args: &[],
@@ -3017,7 +3163,7 @@ pub const AUTOHAND: Spec = Spec {
     glyph: "✋",
 };
 
-/// Command Code: `command-code --output-format json`. Checked against 1.89.1 (from source);
+/// Command Code: `command-code --output-format json`. Checked against 1.89.1 and 1.95.0 (from source);
 /// notes in `docs/research/agents/command-code.md`.
 pub const COMMAND_CODE: Spec = Spec {
     kind: AgentKind::CommandCode,
@@ -3031,7 +3177,12 @@ pub const COMMAND_CODE: Spec = Spec {
     model_flag: Some("--model"),
     resume_flag: Some("--resume"),
     model_on_resume: true,
-    env: &[("COMMANDCODE_SKIP_UPDATES", "1")],
+    env: &[
+        ("COMMANDCODE_SKIP_UPDATES", "1"),
+        // Print mode allows confirmations, and its gate does not cover the
+        // `powershell` tool (on by default on Windows); "0" turns it off.
+        ("COMMANDCODE_POWERSHELL_TOOL", "0"),
+    ],
     unsafe_flags: &[
         "--yolo",
         "--dangerously-skip-permissions",
@@ -3045,6 +3196,7 @@ pub const COMMAND_CODE: Spec = Spec {
         "--mod",
         "--trust",
         "-t",
+        "--plugin-dir",
     ],
     auto_approves: false,
     slash_commands: false,
@@ -3237,6 +3389,31 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn auggie_reads_the_pi_events_of_1x() {
+        let ok = concat!(
+            r#"{"type":"session","version":3,"id":"019a8f3c-5b2e-7d41-9c3a-2f6e8b1d4a70","cwd":"/w"}"#,
+            "\n",
+            r#"{"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"OK"}],"usage":{"input":12,"output":3,"cost":{"total":0.002}}}}"#,
+            "\n",
+            r#"{"type":"agent_end"}"#,
+        );
+        let out = super::super::spec::parse_output(&AUGGIE, ok, true).unwrap();
+        assert_eq!(out.text, "OK");
+        assert_eq!(
+            out.session_id.as_deref(),
+            Some("019a8f3c-5b2e-7d41-9c3a-2f6e8b1d4a70")
+        );
+
+        let failed = concat!(
+            r#"{"type":"session","version":3,"id":"s1","cwd":"/w"}"#,
+            "\n",
+            r#"{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"Your request could not be completed because of a billing or usage limit."}}"#,
+        );
+        let err = super::super::spec::parse_output(&AUGGIE, failed, true).unwrap_err();
+        assert!(err.to_string().contains("billing or usage limit"), "{err}");
     }
 
     #[test]

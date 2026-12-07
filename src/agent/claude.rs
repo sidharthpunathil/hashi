@@ -241,10 +241,14 @@ pub fn parse_output(stdout: &str) -> Result<AgentOutput, AgentError> {
 
 /// Claude Code's limit messages: the plan's session, weekly and Opus
 /// limits, an API key out of credit, and a rejected 429.
-const LIMIT_MESSAGES: [&str; 5] = [
+const LIMIT_MESSAGES: [&str; 9] = [
     "hit your session limit",
     "weekly limit",
     "opus limit",
+    "fable limit",
+    "monthly spend limit",
+    "out of usage credits",
+    "pooled group budget",
     "credit balance is too low",
     "request rejected (429)",
 ];
