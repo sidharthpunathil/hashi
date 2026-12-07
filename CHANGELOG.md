@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-07
+
 ### Security
 
 Re-checking every agent against its latest release found new ways around Hashi's pins. Runs now close them:
